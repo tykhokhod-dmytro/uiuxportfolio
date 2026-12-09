@@ -1,0 +1,47 @@
+---
+import { siTelegram } from 'simple-icons';
+
+interface Props {
+    name: 'telegram' | 'linkedin' | 'cv' | 'arrow-up' | 'arrow-left' | 'arrow-right' | 'external';
+    size?: number;
+}
+
+const { name, size = 18 } = Astro.props;
+
+// Brand glyphs are filled; the rest are 2px strokes.
+const filled: Record<string, string> = {
+    telegram: siTelegram.path,
+    linkedin:
+        'M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11H3v-11zm6.5 0h3.84v1.5h.05c.53-1 1.84-2.05 3.79-2.05 4.05 0 4.8 2.67 4.8 6.13v5.42h-4v-4.8c0-1.15-.02-2.62-1.6-2.62-1.6 0-1.84 1.25-1.84 2.54v4.88h-4.04v-11z',
+};
+const stroked: Record<string, string> = {
+    cv: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M12 11v6M9.5 14.5 12 17l2.5-2.5',
+    'arrow-up': 'M12 19V5M6 11l6-6 6 6',
+    'arrow-left': 'M19 12H5M11 6l-6 6 6 6',
+    'arrow-right': 'M5 12h14M13 6l6 6-6 6',
+    external: 'M7 17 17 7M9 7h8v8',
+};
+---
+
+{
+    filled[name] ? (
+        <svg class="icon" width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d={filled[name]} />
+        </svg>
+    ) : (
+        <svg
+            class="icon"
+            width={size}
+            height={size}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+        >
+            <path d={stroked[name]} />
+        </svg>
+    )
+}

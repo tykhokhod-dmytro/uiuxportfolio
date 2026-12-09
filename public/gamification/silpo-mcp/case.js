@@ -1,0 +1,1090 @@
+const app = document.querySelector('#app')
+const toast = document.querySelector('#success-toast')
+const infoModal = document.querySelector('#info-modal')
+
+const products = {
+    cooklist: {
+        name: 'Cooklist',
+        team: 'Kitchen Bots',
+        visual: 'cooklist-square-v1.webp',
+        type: 'Recipe-to-cart',
+        short: 'Pick a recipe and add all its ingredients to your cart in one tap.',
+        mission: 'Pick a dish and get all 4 of its ingredients into your cart.',
+        steps: [['Pick a dish', 'Choose one of the generated ideas'], ['Add 4 ingredients', 'One by one, or all at once'], ['Add all to cart', 'Finish and unlock the reward']],
+        points: 20,
+        reward: '20 loyalty points',
+        action: 'Add all to cart',
+        busy: 'Adding to cart…',
+        verb: 'Add',
+        heading: 'Choose a recipe',
+        dishes: [
+            { emoji: '🍝', name: 'Tomato pasta', time: '25 min', level: 'Easy', rating: 4.8, photo: 'dish-tomato-pasta.webp', items: [
+                { emoji: '🍝', name: 'Tagliatelle', photo: 'tagliatelle.webp', qty: 250, unit: 'g', price: 89.9 },
+                { emoji: '🍅', name: 'Cherry tomatoes', photo: 'cherry-tomatoes.webp', qty: 400, unit: 'g', price: 99.9 },
+                { emoji: '🧀', name: 'Parmesan', photo: 'parmesan.webp', qty: 80, unit: 'g', price: 159.9 },
+                { emoji: '🌿', name: 'Fresh basil', photo: 'basil.webp', qty: 1, unit: 'bunch', plural: 'bunches', price: 39.9 }
+            ] },
+            { emoji: '🥗', name: 'Greek salad', time: '15 min', level: 'Easy', rating: 4.6, photo: 'dish-greek-salad.webp', items: [
+                { emoji: '🥒', name: 'Cucumber', photo: 'cucumber.webp', qty: 2, unit: 'pcs', price: 44.9 },
+                { emoji: '🍅', name: 'Tomatoes', photo: 'tomatoes.webp', qty: 400, unit: 'g', price: 59.9 },
+                { emoji: '🧀', name: 'Feta', photo: 'feta.webp', qty: 200, unit: 'g', price: 129.9 },
+                { emoji: '🫒', name: 'Kalamata olives', photo: 'olives.webp', qty: 150, unit: 'g', price: 109.9 }
+            ] },
+            { emoji: '🍄', name: 'Mushroom risotto', time: '40 min', level: 'Medium', rating: 4.9, photo: 'dish-mushroom-risotto.webp', items: [
+                { emoji: '🍚', name: 'Arborio rice', photo: 'arborio-rice.webp', qty: 300, unit: 'g', price: 79.9 },
+                { emoji: '🍄', name: 'Mushrooms', photo: 'mushrooms.webp', qty: 400, unit: 'g', price: 69.9 },
+                { emoji: '🧀', name: 'Parmesan', photo: 'parmesan.webp', qty: 80, unit: 'g', price: 159.9 },
+                { emoji: '🍷', name: 'Dry white wine', photo: 'white-wine.webp', qty: 1, unit: 'bottle', plural: 'bottles', price: 289 }
+            ] }
+        ]
+    },
+    restock: {
+        name: 'Restock',
+        team: 'Loop Labs',
+        visual: 'restock-square-v1.webp',
+        type: 'Routine shopper',
+        short: 'Uses your recent order history to suggest items you may need again.',
+        mission: 'Add all 4 recommendations to your cart.',
+        steps: [['Scan order history', 'Find patterns in recent purchases'], ['Review 4 recommendations', 'See why each item is suggested'], ['Add all to cart', 'Complete the restock']],
+        points: 30,
+        reward: '30 loyalty points',
+        action: 'Add all to cart',
+        busy: 'Adding to cart…',
+        verb: 'Add',
+        heading: 'Your regular buys',
+        demoTitle: 'Recommended for you',
+        items: [
+            { emoji: '🥛', name: 'Milk 2.5%', photo: 'milk.webp', qty: 2, unit: 'pcs', price: 85.8, every: 7, last: 6, history: [1, 1, 1, 1, 1, 1] },
+            { emoji: '🥚', name: 'Free-range eggs', photo: 'eggs.webp', qty: 10, unit: 'pcs', price: 74.9, every: 7, last: 5, history: [1, 1, 0, 1, 1, 1] },
+            { emoji: '☕', name: 'Coffee beans', photo: 'coffee-beans.webp', qty: 1, unit: 'kg', price: 649, every: 14, last: 13, history: [1, 0, 1, 0, 1, 0] },
+            { emoji: '🍞', name: 'Sourdough bread', photo: 'sourdough-bread.webp', qty: 1, unit: 'loaf', price: 69.9, every: 7, last: 7, history: [1, 1, 1, 0, 1, 1] }
+        ]
+    },
+    gather: {
+        name: 'Gather',
+        team: 'Table for Five',
+        visual: 'gather-square-v1.webp',
+        type: 'Group planner',
+        short: 'Plans an occasion with friends and builds one shared cart within budget.',
+        mission: 'Set up an occasion and add all 4 picks to the shared cart.',
+        steps: [['Set up the event', 'Occasion, guests and budget'], ['Add 4 picks', 'Friends and AI suggest the items'], ['Build event cart', 'Share the cart with everyone']],
+        points: 40,
+        reward: '40 loyalty points',
+        action: 'Build event cart',
+        busy: 'Building…',
+        verb: 'Add',
+        heading: 'Plan an occasion',
+        guests: ['You', 'Olya', 'Max', 'Ira', 'Dan', 'Kate', 'Lev', 'Ann'],
+        budgets: [600, 1000, 1500],
+        occasions: {
+            picnic: { emoji: '🧺', label: 'Picnic', name: 'Park picnic', photo: 'occasion-picnic.webp', items: [
+                { emoji: '🥖', name: 'Baguettes', photo: 'baguettes.webp', qty: 2, unit: 'pcs', price: 59.8, by: 'Olya' },
+                { emoji: '🧀', name: 'Cheese selection', photo: 'cheese-board.webp', qty: 1, unit: 'box', plural: 'boxes', price: 349, by: 'AI' },
+                { emoji: '🍇', name: 'Seedless grapes', photo: 'grapes.webp', qty: 1, unit: 'kg', price: 189, by: 'Max' },
+                { emoji: '🥤', name: 'Craft lemonade', photo: 'lemonade.webp', qty: 4, unit: 'pcs', price: 199.6, by: 'AI' }
+            ] },
+            birthday: { emoji: '🎂', label: 'Birthday', name: 'Birthday at home', photo: 'occasion-birthday.webp', items: [
+                { emoji: '🎂', name: 'Chocolate cake', photo: 'chocolate-cake.webp', qty: 1, unit: 'pc', plural: 'pcs', price: 549, by: 'AI' },
+                { emoji: '🕯️', name: 'Candles', photo: 'candles.webp', qty: 1, unit: 'pack', plural: 'packs', price: 59.9, by: 'Olya' },
+                { emoji: '🍾', name: 'Sparkling juice', photo: 'sparkling-juice.webp', qty: 2, unit: 'pcs', price: 179.8, by: 'Max' },
+                { emoji: '🎈', name: 'Balloons', photo: 'balloons.webp', qty: 1, unit: 'set', plural: 'sets', price: 129, by: 'AI' }
+            ] },
+            movie: { emoji: '🍿', label: 'Movie', name: 'Movie night', photo: 'occasion-movie.webp', items: [
+                { emoji: '🍿', name: 'Popcorn kernels', photo: 'popcorn.webp', qty: 500, unit: 'g', price: 54.9, by: 'AI' },
+                { emoji: '🌮', name: 'Nachos & salsa', photo: 'nachos-salsa.webp', qty: 1, unit: 'set', plural: 'sets', price: 159, by: 'Max' },
+                { emoji: '🍨', name: 'Ice cream', photo: 'ice-cream.webp', qty: 1, unit: 'L', price: 199, by: 'Olya' },
+                { emoji: '🥤', name: 'Cola', photo: 'cola.webp', qty: 4, unit: 'pcs', price: 159.6, by: 'AI' }
+            ] }
+        }
+    }
+}
+
+const state = {
+    screen: 'hub',
+    selected: null,
+    selectedItems: {
+        cooklist: new Set(),
+        restock: new Set(),
+        gather: new Set()
+    },
+    points: 0,
+    grand: { stage: 'idle', box: null },
+    completed: new Set(),
+    claimed: new Set(),
+    demo: {
+        cooklist: { dish: null, page: 'choose', servings: 2, carts: {} },
+        restock: { scanned: false, scanning: false, found: 0 },
+        gather: { brief: false, building: -1, occasion: 'picnic', guests: 4, budget: 1000 }
+    }
+}
+
+let toastTimer
+let stickyAtRender = false
+let freshList = false
+let restoringRoute = false
+const visualLoads = new Map()
+const decodedVisuals = new Set()
+
+function loadVisual(url) {
+    if (!visualLoads.has(url)) {
+        const image = new Image()
+        image.src = url
+        visualLoads.set(url, image.decode().catch(() => {}).then(() => decodedVisuals.add(url)))
+    }
+    return visualLoads.get(url)
+}
+
+function visualAttrs(product) {
+    return `data-visual="${product.visual}" style="--visual: url(${product.visual})"`
+}
+
+function revealVisuals() {
+    app.querySelectorAll('[data-visual]').forEach((element) => {
+        const url = element.dataset.visual
+        if (decodedVisuals.has(url)) {
+            element.classList.add('is-loaded')
+            return
+        }
+        loadVisual(url).then(() => {
+            if (element.isConnected) element.classList.add('is-loaded')
+        })
+    })
+}
+
+function cartButton(count) {
+    return `<button class="round-button cart-button" type="button" data-action="scroll-cart" aria-label="Cart, ${count} ${count === 1 ? 'item' : 'items'}">${cartIcon()}${count ? `<b class="cart-count">${count}</b>` : ''}</button>`
+}
+
+function topBar(backAction = 'exit', options = {}) {
+    const { cart, logo = true } = options
+    return `
+        <nav class="top-bar ${stickyAtRender ? 'is-scrolled' : ''} ${cart !== undefined ? 'top-bar--app' : ''}">
+            <button class="round-button" type="button" data-action="${backAction}" aria-label="Back">‹</button>
+            ${logo ? '<strong class="silpo-logo">Silpo</strong>' : '<span></span>'}
+            ${cart !== undefined
+                ? cartButton(cart)
+                : `<div class="points-wallet" aria-label="${state.points} loyalty points"><span class="bonus-mark" aria-hidden="true"></span><b>${state.points}</b></div>`}
+        </nav>`
+}
+
+function circuitMark() {
+    return '<div class="circuit-mark" aria-hidden="true"><span>AI</span><i></i><i></i><i></i><i></i></div>'
+}
+
+function itemsFor(id) {
+    if (id === 'cooklist') return products.cooklist.dishes[state.demo.cooklist.dish ?? 0].items
+    if (id === 'gather') return products.gather.occasions[state.demo.gather.occasion].items
+    return products.restock.items
+}
+
+function cooklistCart(dish) {
+    const { carts } = state.demo.cooklist
+    if (!carts[dish]) carts[dish] = new Set()
+    return carts[dish]
+}
+
+function cooklistCartCount() {
+    return Object.values(state.demo.cooklist.carts).reduce((sum, cart) => sum + cart.size, 0)
+}
+
+function firstStepDone(id) {
+    if (state.completed.has(id)) return true
+    if (id === 'cooklist') return state.demo.cooklist.dish !== null
+    if (id === 'restock') return state.demo.restock.scanned
+    return state.demo.gather.brief
+}
+
+function selectionDone(id) {
+    if (state.completed.has(id)) return true
+    if (id === 'cooklist') return products.cooklist.dishes.some((dish, index) => cooklistCart(index).size === dish.items.length)
+    return firstStepDone(id) && state.selectedItems[id].size === itemsFor(id).length
+}
+
+function productProgress(id) {
+    if (state.completed.has(id)) return 3
+    return (firstStepDone(id) ? 1 : 0) + (selectionDone(id) ? 1 : 0)
+}
+
+function winnerCard(id) {
+    const product = products[id]
+    const completed = state.completed.has(id)
+    const claimed = state.claimed.has(id)
+    const progress = productProgress(id)
+    return `
+        <button class="winner-card winner-card--${id} ${completed ? 'is-complete' : ''}" type="button" data-action="open-detail" data-id="${id}">
+            <span class="winner-thumb winner-thumb--${id}" data-visual="${product.visual}" style="--visual: url(${product.visual}); view-transition-name: thumb-${id}; view-transition-class: ghost"></span>
+                <span class="winner-card-copy" style="view-transition-name: copy-${id}; view-transition-class: ghost">
+                    <span class="winner-card-title"><b>${product.name}</b></span>
+                    <small>${product.short}</small>
+                    <span class="winner-card-progress">
+                        <span class="winner-progress-count">${progress}/3</span>
+                        <span class="winner-progress-track" role="progressbar" aria-label="${product.name} mission progress" aria-valuemin="0" aria-valuemax="3" aria-valuenow="${progress}"><i style="--card-progress: ${(progress / 3) * 100}%"></i></span>
+                        <span class="winner-progress-reward" aria-label="${product.points} points${claimed ? ', claimed' : ''}"><i class="bonus-mark" aria-hidden="true"></i>${product.points} points${claimed ? '<i class="reward-check" aria-hidden="true">✓</i>' : ''}</span>
+                    </span>
+                </span>
+        </button>`
+}
+
+function nextQuestId(current) {
+    const ids = Object.keys(products)
+    const start = ids.indexOf(current)
+    for (let offset = 1; offset < ids.length; offset += 1) {
+        const id = ids[(start + offset) % ids.length]
+        if (!state.claimed.has(id)) return id
+    }
+    return null
+}
+
+function nextQuestButton(id, entering = false) {
+    if (!state.claimed.has(id)) return ''
+    const enterClass = entering ? ' is-entering' : ''
+    if (state.claimed.size === 3) return `<button class="primary-button next-quest-button${enterClass}" type="button" data-action="show-final">Open grand reward</button>`
+    const next = nextQuestId(id)
+    if (next) return `<button class="secondary-button next-quest-button${enterClass}" type="button" data-action="open-detail" data-id="${next}">Next quest ›</button>`
+    return `<button class="secondary-button next-quest-button${enterClass}" type="button" data-action="hub">Back to event</button>`
+}
+
+function claimButtonContent(id) {
+    const product = products[id]
+    const completed = state.completed.has(id)
+    const claimed = state.claimed.has(id)
+    return `
+        <span>${claimed ? 'Reward claimed' : completed ? 'Claim reward' : 'Complete quests to claim'}</span>
+        <span class="claim-button-reward" aria-label="${product.points} points${claimed ? ', claimed' : ''}"><span class="bonus-mark" aria-hidden="true"></span>${product.points} points${claimed ? '<i class="reward-check" aria-hidden="true">✓</i>' : ''}</span>`
+}
+
+function nextProduct() {
+    return Object.keys(products).find((id) => !state.completed.has(id)) || Object.keys(products).find((id) => !state.claimed.has(id)) || null
+}
+
+function hubScreen() {
+    const allClaimed = state.claimed.size === 3
+    return `
+        <section class="screen screen--hub">
+            ${topBar('exit')}
+            <div class="screen-content hub-content">
+                ${circuitMark()}
+                <h1>Three new apps<br><span>inside Silpo</span></h1>
+                <p class="hero-copy">The winners of the AI Factory hackathon, built on Silpo MCP. Finish a mission in each one to earn bonus points.</p>
+                <div class="winner-cards">
+                    ${winnerCard('cooklist')}${winnerCard('restock')}${winnerCard('gather')}
+                </div>
+                <section class="grand-card ${allClaimed ? 'is-ready' : ''}">
+                    <div><small>${state.grand.stage === 'done' ? 'Grand reward claimed ✓' : allClaimed ? 'Grand reward ready' : 'Complete all 3 missions'}</small><strong>100 points</strong><em class="grand-chip">${state.grand.stage === 'done' ? `+ ${prizeBoxes[state.grand.box].percent}% back on ${prizeBoxes[state.grand.box].category}` : '+ 1 bonus coupon'}</em></div>
+                    <span class="grand-coupons" aria-hidden="true">
+                        <img class="grand-coupon grand-coupon--one" src="bonus-coupon-v1.webp" alt="">
+                        <img class="grand-coupon grand-coupon--two" src="bonus-coupon-v1.webp" alt="">
+                        <img class="grand-coupon grand-coupon--three" src="bonus-coupon-v1.webp" alt="">
+                    </span>
+                </section>
+                <div class="action-dock">${allClaimed
+                    ? `<button class="primary-button start-button" type="button" data-action="show-final"><span>${state.grand.stage === 'done' ? 'See your grand reward' : 'Open grand reward'}</span></button>`
+                    : `<button class="primary-button start-button" type="button" data-action="start"><span>${state.completed.size ? 'Continue quests' : 'Start quests'}</span><span class="start-button-arrow" aria-hidden="true">›</span></button>`}</div>
+            </div>
+        </section>`
+}
+
+function detailScreen(id) {
+    const product = products[id]
+    const completed = state.completed.has(id)
+    const claimed = state.claimed.has(id)
+    const stepOne = firstStepDone(id)
+    const stepTwo = selectionDone(id)
+    const steps = [
+        { title: product.steps[0][0], note: product.steps[0][1], done: stepOne, current: !stepOne },
+        { title: product.steps[1][0], note: product.steps[1][1], done: stepTwo, current: stepOne && !stepTwo },
+        { title: product.steps[2][0], note: product.steps[2][1], done: completed, current: stepTwo && !completed }
+    ]
+    return `
+        <section class="screen screen--detail screen--detail-${id}">
+            ${topBar('hub')}
+            <header class="product-heading">
+                <div class="product-hero product-hero--${id}">
+                    <div class="product-visual product-visual--${id}" ${visualAttrs(product)} role="img" aria-label="${product.name} product illustration"></div>
+                </div>
+                <div class="product-intro"><h1>${product.name}</h1><p>${product.mission}</p><p class="product-credit">Made by ${product.team}</p></div>
+            </header>
+            <div class="screen-content detail-content">
+                <section class="task-panel">
+                    <div class="task-panel-head"><h2>Your quests</h2><span class="quest-count">${steps.filter((step) => step.done).length} of 3 done</span></div>
+                    <ol class="quest-steps">
+                        ${steps.map((step, index) => {
+                            const mode = step.done ? 'is-done' : step.current ? 'is-current' : 'is-todo'
+                            return `<li class="quest-step ${mode}" data-action="row-quest" data-id="${id}" data-step="${index}"><b aria-hidden="true">${step.done ? '✓' : ''}</b><span><strong>${step.title}</strong><small>${step.note}</small></span>${step.current
+                                ? `<button class="quest-go" type="button" data-action="quest-go" data-id="${id}" data-step="${index}" aria-label="Go to ${step.title}">Go</button>`
+                                : `<button class="quest-go quest-go--quiet" type="button" data-action="quest-go" data-id="${id}" data-step="${index}" aria-label="Open ${step.title}">›</button>`}</li>`
+                        }).join('')}
+                    </ol>
+                </section>
+                <div class="detail-actions">
+                    <button class="primary-button claim-button ${completed && !claimed ? 'is-ready' : ''}" type="button" ${completed && !claimed ? `data-action="claim" data-id="${id}"` : 'disabled'}>${claimButtonContent(id)}</button>
+                    ${nextQuestButton(id)}
+                </div>
+            </div>
+        </section>`
+}
+
+// Hryvnias, as Silpo shows them: "89.90 ₴", whole amounts without kopecks, thousands spaced.
+function money(value) {
+    const rounded = Math.round(value * 100) / 100
+    const [whole, cents] = rounded.toFixed(2).split('.')
+    const spaced = whole.replace(/\B(?=(\d{3})+(?!\d))/g, '\u2009')
+    return `${spaced}${cents === '00' ? '' : '.' + cents}\u00a0₴`
+}
+
+function demoRows(id) {
+    const completed = state.completed.has(id)
+    const selected = state.selectedItems[id]
+    const factor = id === 'cooklist' ? state.demo.cooklist.servings / 2 : 1
+    const rows = itemsFor(id).map((item, index) => ({
+        ...item,
+        index,
+        qty: Math.round(item.qty * factor * 10) / 10,
+        unit: item.qty * factor > 1 && item.plural ? item.plural : item.unit,
+        price: item.price * factor,
+        added: selected.has(index)
+    }))
+    const total = rows.reduce((sum, row) => sum + row.price, 0)
+    const addedTotal = rows.filter((row) => row.added).reduce((sum, row) => sum + row.price, 0)
+    return { rows, total, addedTotal, remaining: rows.filter((row) => !row.added).length }
+}
+
+function photoTile(photo, emoji, className) {
+    return `<span class="${className}" aria-hidden="true"><i>${emoji}</i>${photo ? `<img src="photos/${photo}" alt="" loading="lazy" onerror="this.hidden = true">` : ''}</span>`
+}
+
+function cartIcon() {
+    return '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M3 4h2.4l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.4-1l2.1-6.4H7.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1.6" fill="currentColor"/><circle cx="17" cy="20" r="1.6" fill="currentColor"/></svg>'
+}
+
+function addPill(id, row, disabled) {
+    return `<button class="add-pill" type="button" data-action="toggle-item" data-id="${id}" data-index="${row.index}" aria-pressed="${row.added}" aria-label="${row.added ? 'Remove' : 'Add'} ${row.name}" ${disabled ? 'disabled' : ''}><span aria-hidden="true">${row.added ? '✓' : '+'}</span></button>`
+}
+
+function productRow(id, row, disabled, note = '') {
+    return `
+        <li class="demo-item demo-item--product ${row.added ? 'is-added' : ''}" style="--row: ${row.index}" data-action="row-toggle" data-id="${id}" data-index="${row.index}">
+            ${photoTile(row.photo, row.emoji, 'demo-item-photo')}
+            <span class="demo-item-copy"><b>${row.name}</b><small>${row.qty} ${row.unit}</small>${note ? `<small class="demo-item-note">${note}</small>` : ''}</span>
+            <b class="demo-item-price">${money(row.price)}</b>
+            ${addPill(id, row, disabled)}
+        </li>`
+}
+
+// Why Restock suggests an item, in words rather than a string of numbers.
+function restockNote(row) {
+    const rhythm = row.every === 7 ? 'You buy it weekly' : `You buy it every ${row.every / 7} weeks`
+    return `${rhythm}, last time ${row.last} days ago`
+}
+
+function cartSummary(rows, addedTotal) {
+    const count = rows.filter((row) => row.added).length
+    if (!count) return ''
+    return `<div class="cart-summary">${cartIcon()}<b>${count} ${count === 1 ? 'item' : 'items'}</b><span>in cart</span><b class="cart-summary-total">${money(addedTotal)}</b></div>`
+}
+
+function cardPhoto(photo, emoji, alt) {
+    return `<div class="card-photo" role="img" aria-label="${alt}"><i aria-hidden="true">${emoji}</i>${photo ? `<img src="photos/${photo}" alt="" onerror="this.hidden = true">` : ''}</div>`
+}
+
+function segmented(id, action, label, values, current, disabled, format = (value) => value) {
+    return `<div class="segmented" role="group" aria-label="${label}">${values.map((value) => `<button type="button" data-action="${action}" data-id="${id}" data-value="${value}" aria-pressed="${current === value}" ${disabled ? 'disabled' : ''}>${format(value)}</button>`).join('')}</div>`
+}
+
+function cardHead(title, meta, extra = '') {
+    return `<div class="demo-card-head"><div><h2>${title}</h2><p>${meta}</p></div>${extra}</div>`
+}
+
+function cooklistCard(id) {
+    const product = products[id]
+    return `
+        <section class="chooser">
+            <div class="dish-list">${product.dishes.map((dish, index) => {
+                const total = dish.items.reduce((sum, item) => sum + item.price, 0)
+                const inCart = cooklistCart(index).size === dish.items.length
+                return `<button class="dish-tile" type="button" data-action="pick-dish" data-id="${id}" data-value="${index}" aria-label="${dish.name}, ${dish.time}, ${money(total)}${inCart ? ', in cart' : ''}"><i aria-hidden="true">${dish.emoji}</i>${dish.photo ? `<img src="photos/${dish.photo}" alt="" onerror="this.hidden = true">` : ''}<span class="dish-tile-copy"><b>${dish.name}</b><small>${dish.time}, 4 ingredients</small><em>${money(total)}</em></span><span class="dish-tile-go ${inCart ? 'is-done' : ''}" aria-hidden="true">${inCart ? '✓' : '›'}</span></button>`
+            }).join('')}</div>
+        </section>`
+}
+
+function recipeScreen(id) {
+    const product = products[id]
+    const demo = state.demo.cooklist
+    const dish = product.dishes[demo.dish]
+    const { rows, addedTotal, remaining } = demoRows(id)
+    const addedCount = rows.length - remaining
+    const done = remaining === 0
+    return `
+        <section class="screen screen--demo screen--demo-${id} screen--recipe">
+            ${topBar('change-dish', { cart: cooklistCartCount(), logo: false })}
+            <div class="recipe-cover" role="img" aria-label="${dish.name}"><i aria-hidden="true">${dish.emoji}</i>${dish.photo ? `<img src="photos/${dish.photo}" alt="" onerror="this.hidden = true">` : ''}</div>
+            <div class="recipe-sheet">
+                <span class="sheet-handle" aria-hidden="true"></span>
+                <div class="recipe-head"><h1 class="recipe-title">${dish.name}</h1></div>
+                <div class="stat-row recipe-stats"><span><b>${dish.time}</b><small>to cook</small></span><span><b>${dish.level}</b><small>difficulty</small></span><span><b>${dish.rating.toFixed(1)}</b><small>rating</small></span></div>
+                <section class="recipe-block recipe-block--row">
+                    <div><h2>Servings</h2><p>Quantities and prices update</p></div>
+                    <span class="stepper"><button type="button" data-action="set-servings" data-id="${id}" data-value="-1" aria-label="Fewer servings" ${demo.servings <= 1 ? 'disabled' : ''}>−</button><b>${demo.servings}</b><button type="button" data-action="set-servings" data-id="${id}" data-value="1" aria-label="More servings" ${demo.servings >= 6 ? 'disabled' : ''}>+</button></span>
+                </section>
+                <section class="recipe-block">
+                    <h2>Ingredients <span class="block-count">${done ? 'All in cart' : `${addedCount} of ${rows.length} in cart`}</span></h2>
+                    <ul class="item-list">${rows.map((row) => productRow(id, row, false)).join('')}</ul>
+                    ${cartSummary(rows, addedTotal)}
+                </section>
+                ${done
+                    ? '<button class="primary-button" type="button" data-action="change-dish">Back</button>'
+                    : `<button class="primary-button" type="button" data-action="complete" data-id="${id}">Add all to cart for ${money(demoRows(id).total)}</button>`}
+            </div>
+        </section>`
+}
+
+function restockCard(id, completed) {
+    const product = products[id]
+    const demo = state.demo.restock
+    if (!demo.scanned) {
+        const notes = [
+            'Reading your last 38 orders…',
+            'Spotting what you buy on repeat…',
+            'Checking what is running low…',
+            'Almost there…',
+            'Found 4 repeat buys!'
+        ]
+        return `
+            <section class="demo-card">
+                ${cardHead('Find items to restock', 'We’ll look through your last 12 weeks of orders and suggest what you buy on repeat.')}
+                ${demo.scanning
+                    ? `<div class="scan-stage">
+                        <div class="found-chips">${product.items.map((item, index) => `<span class="found-chip ${index < demo.found ? 'is-found' : ''}">${photoTile(item.photo, item.emoji, 'found-photo')}<i aria-hidden="true">✓</i></span>`).join('')}</div>
+                        <div class="scan-progress" role="progressbar" aria-label="Scanning orders" aria-valuemin="0" aria-valuemax="4" aria-valuenow="${demo.found}"><i style="--scan: ${20 + demo.found * 20}%"></i></div>
+                        <p class="scan-note">${notes[demo.found]}</p>
+                    </div>`
+                    : `<div class="stat-row"><span><b>38</b><small>orders</small></span><span><b>12</b><small>weeks</small></span><span><b>4</b><small>likely repeats</small></span></div>
+                        <button class="inline-button" type="button" data-action="scan" data-id="${id}">Find recommendations</button>`}
+            </section>`
+    }
+    const { rows, addedTotal } = demoRows(id)
+    return `
+        <section class="demo-card">
+            ${cardHead(product.demoTitle, 'Based on your last 12 weeks of orders.')}
+            <ul class="item-list ${freshList ? 'is-fresh' : ''}">${rows.map((row) => productRow(id, row, completed, restockNote(row))).join('')}
+            </ul>
+            ${cartSummary(rows, addedTotal)}
+        </section>`
+}
+
+function gatherCard(id, completed) {
+    const product = products[id]
+    const demo = state.demo.gather
+    const occasion = product.occasions[demo.occasion]
+    if (demo.building >= 0) {
+        const helpers = product.guests.slice(0, demo.guests)
+        const notes = [
+            `Asking ${helpers.slice(1, 3).join(' and ')}…`,
+            `Matching the ${money(demo.budget)} budget…`,
+            `Picking 4 things for ${occasion.name.toLowerCase()}…`
+        ]
+        return `
+            <section class="demo-card">
+                ${cardHead('Building the cart', `${occasion.name} for ${demo.guests} people`)}
+                <div class="build-stage">
+                    <span class="avatars avatars--busy" aria-hidden="true">${helpers.slice(0, 5).map((guest, index) => `<i class="${index <= demo.building + 1 ? 'is-in' : ''}">${guest[0]}</i>`).join('')}</span>
+                    <div class="scan-progress" role="progressbar" aria-label="Building the cart"><i style="--scan: ${30 + demo.building * 35}%"></i></div>
+                    <p class="scan-note">${notes[demo.building]}</p>
+                </div>
+            </section>`
+    }
+    if (!demo.brief) {
+        return `
+            <section class="demo-card">
+                ${cardHead('Set up the occasion', 'Pick the occasion, guests and budget, and Gather suggests what to buy.')}
+                <div class="field"><small>Occasion</small>${segmented(id, 'set-occasion', 'Occasion', Object.keys(product.occasions), demo.occasion, false, (key) => product.occasions[key].label)}</div>
+                <div class="field field--row"><small>Guests</small><span class="stepper"><button type="button" data-action="set-guests" data-id="${id}" data-value="-1" aria-label="Fewer guests" ${demo.guests <= 2 ? 'disabled' : ''}>−</button><b>${demo.guests}</b><button type="button" data-action="set-guests" data-id="${id}" data-value="1" aria-label="More guests" ${demo.guests >= 8 ? 'disabled' : ''}>+</button></span></div>
+                <div class="field"><small>Budget</small>${segmented(id, 'set-budget', 'Budget', product.budgets, demo.budget, false, (value) => money(value))}</div>
+                <button class="inline-button" type="button" data-action="build-brief" data-id="${id}">Suggest items</button>
+            </section>`
+    }
+    const { rows, addedTotal } = demoRows(id)
+    const guests = product.guests.slice(0, demo.guests)
+    const share = Math.min(1, addedTotal / demo.budget)
+    return `
+        <section class="demo-card demo-card--photo">
+            ${cardPhoto(occasion.photo, occasion.emoji, occasion.name)}
+            ${cardHead(occasion.name, `Saturday at 14:00, ${demo.guests} people`)}
+            <div class="budget">
+                <div><small>Budget</small><b>${money(addedTotal)} <span>/ ${money(demo.budget)}</span></b></div>
+                <span class="budget-track ${addedTotal > demo.budget ? 'is-over' : ''}" role="progressbar" aria-label="Budget used" aria-valuemin="0" aria-valuemax="${demo.budget}" aria-valuenow="${addedTotal.toFixed(2)}"><i style="--budget: ${share * 100}%"></i></span>
+                <div><em>≈ ${money(addedTotal / demo.guests)} per person</em><span class="avatars" aria-label="${guests.join(', ')}">${guests.slice(0, 5).map((guest) => `<i>${guest[0]}</i>`).join('')}${guests.length > 5 ? `<i>+${guests.length - 5}</i>` : ''}</span></div>
+            </div>
+            <ul class="item-list ${freshList ? 'is-fresh' : ''}">${rows.map((row) => productRow(id, row, completed, row.by === 'AI' ? 'Suggested by Gather' : `Added by ${row.by}`)).join('')}</ul>
+        </section>`
+}
+
+function demoAction(id, completed) {
+    const product = products[id]
+    const { total, remaining } = demoRows(id)
+    if (completed) return '<button class="primary-button" type="button" data-action="detail">Back</button>'
+    if (!firstStepDone(id)) return ''
+    if (id === 'cooklist') return `<button class="primary-button" type="button" data-action="complete" data-id="${id}">${remaining ? `Add all to cart for ${money(total)}` : `Go to cart, ${money(total)}`}</button>`
+    if (remaining) {
+        const hint = id === 'restock'
+            ? `Add ${remaining} ${remaining === 1 ? 'suggestion' : 'suggestions'} to finish`
+            : `${product.verb} ${remaining} more to continue`
+        return `<button class="primary-button" type="button" disabled>${hint}</button>`
+    }
+    return `<button class="primary-button" type="button" data-action="complete" data-id="${id}">${product.action} for ${money(total)}</button>`
+}
+
+function demoScreen(id) {
+    if (id === 'cooklist' && state.demo.cooklist.page === 'recipe' && state.demo.cooklist.dish !== null) return recipeScreen(id)
+
+    const product = products[id]
+    const completed = state.completed.has(id)
+    const card = { cooklist: cooklistCard, restock: restockCard, gather: gatherCard }[id](id, completed)
+    const isChooser = id === 'cooklist'
+    const appBarOptions = isChooser
+        ? { cart: cooklistCartCount() }
+        : { cart: state.selectedItems[id].size }
+    return `
+        <section class="screen screen--demo screen--demo-${id}">
+            ${topBar(id === 'gather' && state.demo.gather.brief && !completed ? 'edit-brief' : 'detail', appBarOptions)}
+            <div class="screen-content demo-content">
+                <p class="app-name"><i class="app-tag-icon product-visual--${id}" ${visualAttrs(product)} aria-hidden="true"></i>${product.name}</p>
+                <h1 class="app-title">${product.heading}</h1>
+                ${card}
+                ${isChooser ? '' : demoAction(id, completed)}
+            </div>
+        </section>`
+}
+
+const prizeBoxes = [
+    { key: 'cheese', emoji: '🧀', photo: 'parmesan.webp', percent: 30, category: 'cheese & dairy', from: 'You cooked with it in Cooklist' },
+    { key: 'coffee', emoji: '☕', photo: 'coffee-beans.webp', percent: 25, category: 'coffee & tea', from: 'Restock spotted it in your orders' },
+    { key: 'bakery', emoji: '🥐', photo: 'sourdough-bread.webp', percent: 20, category: 'bakery', from: 'Gather picked it for your event' }
+]
+
+function prizeTicket(prize) {
+    return `
+        <div class="ticket ticket--${prize.key}">
+            <span class="ticket-photo"><i aria-hidden="true">${prize.emoji}</i><img src="photos/${prize.photo}" alt="" onerror="this.hidden = true"></span>
+            <span class="ticket-body">
+                <b class="ticket-percent">${prize.percent}%</b>
+                <span class="ticket-copy"><small>back in bonuses</small><b>on ${prize.category}</b></span>
+            </span>
+        </div>`
+}
+
+function grandCard() {
+    const { stage, box } = state.grand
+    if (stage === 'done') {
+        const prize = prizeBoxes[box]
+        return `
+            <section class="grand-prize grand-prize--won">
+                <small>Grand reward claimed</small>
+                <strong>100 loyalty points<br>+ ${prize.percent}% back in bonuses</strong>
+                ${prizeTicket(prize)}
+                <em class="ticket-note">${prize.from}</em>
+            </section>`
+    }
+    if (stage === 'pick' || stage === 'opening') {
+        return `
+            <section class="grand-prize grand-prize--game">
+                <small>${stage === 'opening' ? 'Opening…' : 'Pick a coupon'}</small>
+                <strong>${stage === 'opening' ? 'Opening your coupon' : 'One coupon is yours'}</strong>
+                <div class="prize-boxes">${prizeBoxes.map((prize, index) => {
+                    const chosen = box === index
+                    const mode = stage === 'opening' ? (chosen ? 'is-opening' : 'is-dimmed') : ''
+                    return `<button class="prize-box prize-box--${prize.key} ${mode}" type="button" data-action="pick-box" data-value="${index}" aria-label="Coupon ${index + 1}" ${stage === 'opening' ? 'disabled' : ''}><img class="prize-coupon-art" src="bonus-coupon-v1.webp" alt=""><span class="prize-face" aria-hidden="true">${chosen && stage === 'opening' ? `${prize.percent}%` : '?'}</span></button>`
+                }).join('')}</div>
+            </section>`
+    }
+    return `
+        <section class="grand-prize">
+            <small>Grand reward</small>
+            <strong>100 loyalty points<br>+ 1 bonus coupon</strong>
+            <span class="grand-prize-symbols" aria-hidden="true"><i class="bonus-mark"></i><svg class="coupon-glyph" viewBox="0 0 44 30"><path d="M3 3h38a2 2 0 0 1 2 2v4.5a5.5 5.5 0 0 0 0 11V25a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-4.5a5.5 5.5 0 0 0 0-11V5a2 2 0 0 1 2-2z" fill="currentColor"/><path d="M30 7v16" stroke="#141414" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="3 4"/></svg></span>
+        </section>`
+}
+
+function finalScreen() {
+    const { stage } = state.grand
+    return `
+        <section class="screen screen--final">
+            ${topBar('hub')}
+            <div class="screen-content final-content">
+                ${circuitMark()}
+                <div class="trophy" aria-hidden="true"><img src="winner-trophy-v1.webp" alt=""></div>
+                <h1>All three<br><span>missions done</span></h1>
+                <p>${stage === 'done' ? 'Your grand reward is in your account.' : 'You completed every AI Factory mission.'}</p>
+                <div class="completed-list">${Object.values(products).map((product) => `<span>✓ ${product.name}</span>`).join('')}</div>
+                ${grandCard()}
+                ${stage === 'idle' ? `<button class="primary-button claim-button is-ready" type="button" data-action="play-grand"><span>Play the prize game</span><span class="claim-button-reward"><span class="bonus-mark" aria-hidden="true"></span>100 points<svg class="coupon-glyph coupon-glyph--chip" aria-hidden="true" viewBox="0 0 44 30"><path d="M3 3h38a2 2 0 0 1 2 2v4.5a5.5 5.5 0 0 0 0 11V25a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-4.5a5.5 5.5 0 0 0 0-11V5a2 2 0 0 1 2-2z" fill="currentColor"/><path d="M30 7v16" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="3 4"/></svg></span></button>` : ''}
+                ${stage === 'done' ? '<button class="primary-button" type="button" data-action="hub">Back to event</button>' : ''}
+                ${stage === 'idle' ? '<button class="secondary-button" type="button" data-action="hub">Back to event</button>' : ''}
+            </div>
+        </section>`
+}
+
+function currentRoute() {
+    return {
+        screen: state.screen,
+        selected: state.selected,
+        page: state.demo.cooklist.page,
+        brief: state.demo.gather.brief
+    }
+}
+
+function sameRoute(a, b) {
+    return Boolean(a) && Boolean(b) && a.screen === b.screen && a.selected === b.selected && a.page === b.page && a.brief === b.brief
+}
+
+function syncHistory() {
+    if (restoringRoute) return
+    const route = currentRoute()
+    if (sameRoute(history.state?.route, route)) return
+    if (!history.state?.route) history.replaceState({ route }, '')
+    else history.pushState({ route }, '')
+}
+
+window.addEventListener('popstate', (event) => {
+    const route = event.state?.route
+    if (!route) return
+    restoringRoute = true
+    state.screen = route.screen
+    state.selected = route.selected
+    state.demo.cooklist.page = route.page
+    if (!state.completed.has('gather')) state.demo.gather.brief = route.brief
+    hideToast()
+    render()
+    restoringRoute = false
+})
+
+function render(preserveScroll = false, viaTransition = false) {
+    const scrollPosition = app.scrollTop
+    stickyAtRender = preserveScroll && scrollPosition > 8
+    app.classList.toggle('is-vt', viaTransition)
+    app.classList.toggle('is-static', preserveScroll)
+    if (state.screen === 'hub') app.innerHTML = hubScreen()
+    if (state.screen === 'detail') app.innerHTML = detailScreen(state.selected)
+    if (state.screen === 'demo') app.innerHTML = demoScreen(state.selected)
+    if (state.screen === 'final') app.innerHTML = finalScreen()
+    revealVisuals()
+    freshList = false
+    app.scrollTop = preserveScroll ? scrollPosition : 0
+    updateStickyHeader()
+    syncHistory()
+}
+
+function transitionTo(cardId, mutate) {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!document.startViewTransition || reduceMotion) {
+        mutate()
+        render()
+        return
+    }
+
+    const root = document.documentElement
+    const frame = app.getBoundingClientRect()
+    root.dataset.vtCard = cardId
+    root.dataset.vtFrom = state.screen
+    root.style.setProperty('--vt-clip', `inset(${frame.top}px ${window.innerWidth - frame.right}px ${window.innerHeight - frame.bottom}px ${frame.left}px round ${getComputedStyle(app).borderRadius})`)
+    const transition = document.startViewTransition(() => {
+        mutate()
+        render(false, true)
+    })
+    transition.finished.finally(() => {
+        delete root.dataset.vtCard
+        delete root.dataset.vtFrom
+        root.style.removeProperty('--vt-clip')
+    })
+}
+
+function updateStickyHeader() {
+    const header = app.querySelector('.top-bar')
+    if (header) header.classList.toggle('is-scrolled', app.scrollTop > 8)
+    updateCoverParallax()
+}
+
+function updateCoverParallax() {
+    const cover = app.querySelector('.recipe-cover')
+    if (!cover) return
+    const progress = Math.min(1, Math.max(0, app.scrollTop / cover.offsetHeight))
+    cover.style.transform = `translateY(${app.scrollTop * .5}px) scale(${1 + progress * .06})`
+    cover.style.setProperty('--cover-dim', progress * .45)
+}
+
+app.addEventListener('scroll', updateStickyHeader, { passive: true })
+
+function openNextProduct() {
+    state.selected = nextProduct()
+    state.screen = 'detail'
+    render()
+}
+
+function openQuestStep(id, step) {
+    state.selected = id
+    state.screen = 'demo'
+    if (id === 'cooklist') state.demo.cooklist.page = 'choose'
+    render()
+
+    if (step === 0) return
+    window.requestAnimationFrame(() => {
+        const target = app.querySelector(step === 1 ? '.item-list' : '.primary-button')
+        target?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    })
+}
+
+function finishDish(id) {
+    if (!state.completed.has(id)) {
+        completeMission(id)
+        return
+    }
+    render(true)
+}
+
+function completeMission(id) {
+    if (state.completed.has(id)) return
+    state.completed.add(id)
+    state.selected = id
+    state.screen = 'demo'
+    render(true)
+    showToast()
+}
+
+function flyToCart(control) {
+    const cart = app.querySelector('.cart-button')
+    const photo = control.closest('.demo-item')?.querySelector('.demo-item-photo')
+    if (!cart || !photo) return
+
+    const image = photo.querySelector('img:not([hidden])')
+    const start = photo.getBoundingClientRect()
+    const target = cart.getBoundingClientRect()
+    const flyer = document.createElement('span')
+    flyer.className = 'cart-flyer'
+    flyer.style.left = `${start.left}px`
+    flyer.style.top = `${start.top}px`
+    flyer.style.width = `${start.width}px`
+    flyer.style.height = `${start.height}px`
+    if (image) flyer.style.backgroundImage = `url("${image.src}")`
+    else flyer.textContent = photo.textContent
+    flyer.style.setProperty('--fly-x', `${target.left + target.width / 2 - start.left - start.width / 2}px`)
+    flyer.style.setProperty('--fly-y', `${target.top + target.height / 2 - start.top - start.height / 2}px`)
+    document.body.appendChild(flyer)
+    window.setTimeout(() => {
+        flyer.remove()
+        const fab = app.querySelector('.cart-button')
+        if (!fab) return
+        fab.classList.remove('is-bump')
+        void fab.offsetWidth
+        fab.classList.add('is-bump')
+        haptic(HAPTIC.light)
+    }, 620)
+}
+
+function showToast() {
+    window.clearTimeout(toastTimer)
+    haptic(HAPTIC.success)
+    const frame = app.getBoundingClientRect()
+    toast.style.top = `${frame.top + 14}px`
+    toast.style.left = `${frame.left + 16}px`
+    toast.style.width = `${frame.width - 32}px`
+    toast.hidden = false
+    toast.classList.remove('is-visible')
+    requestAnimationFrame(() => toast.classList.add('is-visible'))
+    toastTimer = window.setTimeout(() => {
+        toast.classList.remove('is-visible')
+        window.setTimeout(() => { toast.hidden = true }, 240)
+    }, 5000)
+}
+
+function hideToast() {
+    window.clearTimeout(toastTimer)
+    toast.classList.remove('is-visible')
+    toast.hidden = true
+}
+
+const HAPTIC = {
+    light: 14,
+    tap: 22,
+    select: 32,
+    remove: 16,
+    step: 26,
+    impact: 55,
+    success: [34, 45, 70],
+    grand: [30, 45, 30, 45, 90]
+}
+
+const ACTION_HAPTICS = {
+    'open-detail': HAPTIC.tap,
+    'quest-go': HAPTIC.tap,
+    'row-quest': HAPTIC.tap,
+    'pick-dish': HAPTIC.tap,
+    'change-dish': HAPTIC.light,
+    'edit-brief': HAPTIC.light,
+    'set-servings': HAPTIC.light,
+    'set-day': HAPTIC.light,
+    'set-occasion': HAPTIC.light,
+    'set-budget': HAPTIC.light,
+    'set-guests': HAPTIC.light,
+    'scan': HAPTIC.step,
+    'build-brief': HAPTIC.step,
+    'complete': HAPTIC.impact,
+    'play-grand': HAPTIC.tap,
+    'pick-box': HAPTIC.impact,
+    'show-final': HAPTIC.tap,
+    'scroll-cart': HAPTIC.light
+}
+
+function haptic(pattern) {
+    if (typeof navigator.vibrate === 'function') navigator.vibrate(pattern)
+}
+
+function sendPointsToWallet(origin, amount, onArrive) {
+    const wallet = document.querySelector('.points-wallet')
+    if (!wallet) {
+        state.points += amount
+        onArrive?.()
+        return
+    }
+
+    const start = origin.getBoundingClientRect()
+    const target = wallet.getBoundingClientRect()
+    let pulseTimer = 0
+    const pulseWallet = () => {
+        window.clearTimeout(pulseTimer)
+        haptic(HAPTIC.light)
+        wallet.classList.remove('is-updated')
+        void wallet.offsetWidth
+        wallet.classList.add('is-updated')
+        pulseTimer = window.setTimeout(() => wallet.classList.remove('is-updated'), 360)
+    }
+    const flight = 900
+    const arrival = 700
+    const stagger = 55
+    const tokens = 7
+
+    for (let index = 0; index < tokens; index += 1) {
+        const token = document.createElement('span')
+        token.className = 'reward-token bonus-mark'
+        token.style.left = `${start.left + start.width / 2 - 12}px`
+        token.style.top = `${start.top + start.height / 2 - 12}px`
+        token.style.setProperty('--token-x', `${target.left + target.width / 2 - start.left - start.width / 2}px`)
+        token.style.setProperty('--token-y', `${target.top + target.height / 2 - start.top - start.height / 2}px`)
+        token.style.setProperty('--token-scatter', `${(index - 3) * 7}px`)
+        token.style.setProperty('--token-delay', `${index * stagger}ms`)
+        document.body.appendChild(token)
+        window.setTimeout(pulseWallet, arrival + index * stagger)
+        window.setTimeout(() => token.remove(), flight + index * stagger)
+    }
+
+    window.setTimeout(() => {
+        state.points += amount
+        haptic(HAPTIC.success)
+        wallet.querySelector('b').textContent = state.points
+        wallet.setAttribute('aria-label', `${state.points} loyalty points`)
+        onArrive?.()
+    }, arrival + (tokens - 1) * stagger)
+}
+
+function animateRewardClaim(control, id) {
+    const product = products[id]
+    control.disabled = true
+    control.classList.remove('is-ready')
+    control.textContent = 'Claiming…'
+    haptic(HAPTIC.impact)
+
+    sendPointsToWallet(control, product.points, () => {
+        state.claimed.add(id)
+        control.innerHTML = claimButtonContent(id)
+        control.removeAttribute('data-action')
+        control.insertAdjacentHTML('afterend', nextQuestButton(id, true))
+        window.requestAnimationFrame(() => {
+            app.querySelector('.next-quest-button')?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+        })
+    })
+}
+
+
+document.addEventListener('click', (event) => {
+    const control = event.target.closest('[data-action]')
+    if (!control) return
+    const { action, id } = control.dataset
+    if (ACTION_HAPTICS[action] !== undefined) haptic(ACTION_HAPTICS[action])
+
+    if (action === 'exit') window.location.href = '../../web/' // back to the portfolio's Web tab
+    if (action === 'hub') { state.screen = 'hub'; render() }
+    if (action === 'start') openNextProduct()
+    if (action === 'open-detail') transitionTo(id, () => { state.selected = id; state.screen = 'detail' })
+    if (action === 'detail') { state.screen = 'detail'; render() }
+    if (action === 'quest-go') openQuestStep(id, Number(control.dataset.step))
+    if (action === 'row-quest') {
+        if (window.innerWidth > 620) return
+        openQuestStep(id, Number(control.dataset.step))
+    }
+    if (action === 'row-toggle') {
+        if (window.innerWidth > 620) return
+        const pill = control.querySelector('.add-pill:not([disabled])')
+        pill?.click()
+    }
+    if (action === 'toggle-item') {
+        if (state.completed.has(id) && id !== 'cooklist') return
+        const index = Number(control.dataset.index)
+        const selectedItems = state.selectedItems[id]
+        if (selectedItems.has(index)) {
+            selectedItems.delete(index)
+            haptic(HAPTIC.remove)
+        } else {
+            selectedItems.add(index)
+            haptic(HAPTIC.select)
+            flyToCart(control)
+        }
+        render(true)
+        if (selectedItems.size === itemsFor(id).length && !state.completed.has(id)) {
+            const button = app.querySelector('.screen .primary-button')
+            if (button) {
+                button.disabled = true
+                button.textContent = products[id].busy
+            }
+            window.setTimeout(() => (id === 'cooklist' ? finishDish(id) : completeMission(id)), 800)
+        }
+    }
+    if (action === 'scroll-cart') {
+        const target = app.querySelector('.cart-summary') || app.querySelector('.demo-content .primary-button, .recipe-sheet .primary-button')
+        target?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
+    if (action === 'set-servings') {
+        if (state.completed.has(id)) return
+        state.demo.cooklist.servings = Math.min(6, Math.max(1, state.demo.cooklist.servings + Number(control.dataset.value)))
+        render(true)
+    }
+    if (action === 'pick-dish') {
+        const dish = Number(control.dataset.value)
+        state.demo.cooklist.dish = dish
+        state.selectedItems.cooklist = cooklistCart(dish)
+        state.demo.cooklist.page = 'recipe'
+        render()
+    }
+    if (action === 'change-dish') {
+        state.demo.cooklist.page = 'choose'
+        render()
+    }
+    if (action === 'scan') {
+        const demo = state.demo.restock
+        demo.scanning = true
+        demo.found = 0
+        render(true)
+        const beats = [520, 400, 380, 400]
+        let elapsed = 0
+        beats.forEach((delay, index) => {
+            elapsed += delay
+            window.setTimeout(() => {
+                demo.found = index + 1
+                haptic(HAPTIC.step)
+                render(true)
+            }, elapsed)
+        })
+        window.setTimeout(() => {
+            demo.scanning = false
+            demo.scanned = true
+            freshList = true
+            haptic(HAPTIC.select)
+            render(true)
+        }, elapsed + 620)
+    }
+    if (action === 'set-occasion') {
+        state.demo.gather.occasion = control.dataset.value
+        state.selectedItems.gather.clear()
+        render(true)
+    }
+    if (action === 'set-guests') {
+        state.demo.gather.guests = Math.min(8, Math.max(2, state.demo.gather.guests + Number(control.dataset.value)))
+        render(true)
+    }
+    if (action === 'set-budget') {
+        state.demo.gather.budget = Number(control.dataset.value)
+        render(true)
+    }
+    if (action === 'build-brief') {
+        const demo = state.demo.gather
+        demo.building = 0
+        render(true)
+        ;[560, 1060].forEach((delay, index) => {
+            window.setTimeout(() => {
+                demo.building = index + 1
+                haptic(HAPTIC.step)
+                render(true)
+            }, delay)
+        })
+        window.setTimeout(() => {
+            demo.building = -1
+            demo.brief = true
+            freshList = true
+            haptic(HAPTIC.select)
+            render(true)
+        }, 1620)
+    }
+    if (action === 'edit-brief') {
+        if (state.completed.has(id)) return
+        state.demo.gather.brief = false
+        render(true)
+    }
+
+    if (action === 'complete') {
+        if (!firstStepDone(id)) return
+        if (id === 'cooklist') itemsFor(id).forEach((item, index) => state.selectedItems[id].add(index))
+        if (state.selectedItems[id].size !== itemsFor(id).length) return
+        control.disabled = true
+        control.textContent = products[id].busy
+        window.setTimeout(() => (id === 'cooklist' ? finishDish(id) : completeMission(id)), 650)
+    }
+    if (action === 'claim') {
+        if (!state.completed.has(id) || state.claimed.has(id)) return
+        animateRewardClaim(control, id)
+    }
+    if (action === 'show-final') { state.screen = 'final'; render() }
+    if (action === 'play-grand') {
+        state.grand.stage = 'pick'
+        render(true)
+    }
+    if (action === 'pick-box') {
+        if (state.grand.stage !== 'pick') return
+        state.grand.box = Number(control.dataset.value)
+        state.grand.stage = 'opening'
+        haptic(20)
+        render(true)
+        const chosen = app.querySelector('.prize-box.is-opening')
+        window.setTimeout(() => {
+            if (chosen) sendPointsToWallet(chosen, 100, () => {
+                state.grand.stage = 'done'
+                haptic(HAPTIC.grand)
+                render(true)
+            })
+            else {
+                state.points += 100
+                state.grand.stage = 'done'
+                render(true)
+            }
+        }, 700)
+    }
+    if (action === 'close-info') infoModal.hidden = true
+})
+
+toast.addEventListener('click', () => {
+    haptic(HAPTIC.tap)
+    hideToast()
+    state.screen = 'detail'
+    render()
+})
+
+infoModal.addEventListener('click', (event) => {
+    if (event.target === infoModal) infoModal.hidden = true
+})
+
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+        infoModal.hidden = true
+        hideToast()
+    }
+})
+
+Object.values(products).forEach((product) => loadVisual(product.visual))
+render()

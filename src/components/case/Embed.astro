@@ -1,0 +1,30 @@
+---
+// A live page inside the case study, with a link to open it on its own.
+// Give `height` (e.g. "86vh") for a page meant to be scrolled inside the frame; otherwise `ratio` is used.
+import Icon from '../Icon.astro';
+import { isExternal, url } from '../../lib/site';
+
+interface Props {
+    src: string;
+    title: string;
+    caption?: string;
+    ratio?: string;
+    height?: string;
+    size?: 'wide' | 'page';
+    openLabel?: string;
+}
+
+const { src, title, caption, ratio = '16 / 10', height, size = 'wide', openLabel = 'Open full screen' } = Astro.props;
+const href = isExternal(src) ? src : url(src);
+const frameStyle = height ? `height: ${height}` : `aspect-ratio: ${ratio}`;
+---
+
+<figure class:list={['fig', size === 'page' ? 'fig-page' : 'fig-wide', 'embed']}>
+    <div class="embed-bar">
+        <span class="embed-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="embed-title">{title}</span>
+        <a href={href} target="_blank" rel="noopener">{openLabel} <Icon name="external" size={14} /></a>
+    </div>
+    <iframe src={href} title={title} loading="lazy" style={frameStyle}></iframe>
+    {caption && <figcaption>{caption}</figcaption>}
+</figure>

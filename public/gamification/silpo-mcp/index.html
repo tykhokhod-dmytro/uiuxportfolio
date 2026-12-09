@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#171717">
+    <meta name="description" content="A fictional Silpo in-app event for three MCP hackathon winners.">
+    <meta property="og:title" content="Silpo AI Factory Winners">
+    <meta property="og:description" content="Try three winning products, complete their missions, and claim rewards.">
+    <title>Silpo AI Factory Winners</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="../../assets/images/img_Profile.png">
+    <link rel="stylesheet" href="case.css?v=20260831-105">
+</head>
+<body>
+    <div class="demo-stage">
+        <main class="event-app" id="app" aria-live="polite"></main>
+    </div>
+
+    <button class="success-toast" id="success-toast" type="button" hidden>
+        <span class="toast-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12.5l4.2 4.2L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span><strong>Mission complete</strong><small>Tap to claim your reward</small></span>
+        <em aria-hidden="true">›</em>
+        <i></i>
+    </button>
+
+    <div class="modal" id="info-modal" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <button class="round-button modal-close" type="button" data-action="close-info" aria-label="Close">×</button>
+            <img class="modal-icon" src="winner-trophy-v1.webp" alt="">
+            <h2 id="modal-title">About this event</h2>
+            <p>A fictional Silpo campaign for three MCP hackathon winners. No real orders or rewards are created.</p>
+            <button class="primary-button" type="button" data-action="close-info">Got it</button>
+        </div>
+    </div>
+
+    <script src="case.js?v=20260831-105"></script>
+</body>
+</html>

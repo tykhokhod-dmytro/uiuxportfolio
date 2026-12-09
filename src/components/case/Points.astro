@@ -1,0 +1,21 @@
+---
+// Short titled points in a grid: key decisions, constraints, outcomes.
+// Easier to scan than the same content written as paragraphs.
+interface Props {
+    items: { title: string; text: string }[];
+    columns?: 2 | 3;
+}
+
+const { items, columns = 2 } = Astro.props;
+---
+
+<ul class="points" style={`--cols: ${columns}`}>
+    {
+        items.map((item) => (
+            <li>
+                <strong>{item.title}</strong>
+                <span>{item.text}</span>
+            </li>
+        ))
+    }
+</ul>

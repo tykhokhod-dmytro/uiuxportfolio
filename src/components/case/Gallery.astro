@@ -1,0 +1,27 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+// A row of images, e.g. mobile screens side by side.
+interface Props {
+    images: { src: ImageMetadata; alt: string; caption?: string }[];
+    columns?: 2 | 3 | 4;
+    caption?: string;
+}
+
+const { images, columns = 2, caption } = Astro.props;
+---
+
+<figure class="fig fig-wide gallery">
+    <div class="gallery-grid" style={`--cols: ${columns}`}>
+        {
+            images.map((image) => (
+                <div class="gallery-item">
+                    <Image src={image.src} alt={image.alt} widths={[400, 640, 1040]} sizes={`(max-width: 700px) 100vw, ${Math.round(1040 / columns)}px`} />
+                    {image.caption && <p class="gallery-caption">{image.caption}</p>}
+                </div>
+            ))
+        }
+    </div>
+    {caption && <figcaption>{caption}</figcaption>}
+</figure>

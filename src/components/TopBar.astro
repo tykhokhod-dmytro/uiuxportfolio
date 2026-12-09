@@ -1,0 +1,30 @@
+---
+// Bar at the top of project pages: a clear way back, who this is, and how to get in touch.
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import avatar from '../assets/profile/avatar.png';
+import { PROFILE, url } from '../lib/site';
+
+interface Props {
+    backHref: string;
+    backLabel: string;
+}
+
+const { backHref, backLabel } = Astro.props;
+---
+
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="topbar-back" href={backHref}>
+            <Icon name="arrow-left" size={20} />
+            <span>{backLabel}</span>
+        </a>
+        <a class="topbar-name" href={url()}>
+            <Image src={avatar} alt="" width={64} height={64} />
+            <span>{PROFILE.name}</span>
+        </a>
+        <a class="btn btn-solid topbar-contact" href={PROFILE.telegram} target="_blank" rel="noopener noreferrer">
+            <Icon name="telegram" /> <span>Contact</span>
+        </a>
+    </div>
+</header>

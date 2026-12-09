@@ -1,0 +1,120 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from './Icon.astro';
+import ProjectCard from './ProjectCard.astro';
+import Lightbox from './Lightbox.astro';
+import avatar from '../assets/profile/avatar.png';
+import { PROFILE, TABS, getProjects, inTab, url, type Tab } from '../lib/site';
+
+interface Props {
+    tab: Tab;
+}
+
+// Both tabs are rendered on both URLs; the script below switches them without a reload.
+// Without JavaScript the tab links simply open "/" and "/web/".
+const { tab } = Astro.props;
+const projects = await getProjects();
+const tabLabel = TABS.find((t) => t.id === tab)!.label;
+---
+
+<Base
+    title={`${PROFILE.name} · ${tab === 'game' ? 'Game UI/UX Designer' : 'Web & Product Designer'}`}
+    description={`${PROFILE.name}, UI/UX designer for games and web products. ${tabLabel} portfolio.`}
+>
+    <header class="hero">
+        <div class="hero-inner">
+            <Image class="hero-avatar" src={avatar} alt="" width={168} height={168} loading="eager" />
+            <div class="hero-copy">
+                <p class="hero-role">{PROFILE.role}</p>
+                <h1 class="hero-name">{PROFILE.name}</h1>
+                <p class="hero-text">
+                    I design game interfaces and web products, from first concept to pixel-perfect delivery
+                    and engine implementation.
+                </p>
+                <nav class="hero-links" aria-label="Contacts">
+                    <a class="btn" href={PROFILE.telegram} target="_blank" rel="noopener noreferrer">
+                        <Icon name="telegram" /> Telegram
+                    </a>
+                    <a class="btn" href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer">
+                        <Icon name="linkedin" /> LinkedIn
+                    </a>
+                    <a class="btn" href={PROFILE.cv} target="_blank" rel="noopener noreferrer">
+                        <Icon name="cv" /> Open CV
+                    </a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="work" id="work">
+        <div class="tabs" role="tablist" aria-label="Portfolio sections">
+            {
+                TABS.map((t) => (
+                    <a
+                        class="tab"
+                        id={`tab-${t.id}`}
+                        href={url(t.path)}
+                        role="tab"
+                        aria-selected={t.id === tab ? 'true' : 'false'}
+                        aria-controls={`panel-${t.id}`}
+                        data-tab={t.id}
+                    >
+                        {t.label}
+                        <span class="tab-count">{inTab(projects, t.id).length}</span>
+                    </a>
+                ))
+            }
+        </div>
+
+        {
+            TABS.map((t) => (
+                <section
+                    class="cards"
+                    id={`panel-${t.id}`}
+                    role="tabpanel"
+                    aria-labelledby={`tab-${t.id}`}
+                    hidden={t.id !== tab}
+                >
+                    {inTab(projects, t.id).map((project, i) => (
+                        <ProjectCard project={project} eager={t.id === tab && i < 3} />
+                    ))}
+                </section>
+            ))
+        }
+    </main>
+
+    <Lightbox />
+
+    <script>
+        const tabs = [...document.querySelectorAll<HTMLAnchorElement>('.tab')];
+
+        function select(id: string, focus = false) {
+            tabs.forEach((tab) => {
+                const active = tab.dataset.tab === id;
+                tab.setAttribute('aria-selected', String(active));
+                tab.tabIndex = active ? 0 : -1;
+                document.getElementById(`panel-${tab.dataset.tab}`)!.hidden = !active;
+                if (active && focus) tab.focus();
+            });
+        }
+
+        tabs.forEach((tab, index) => {
+            tab.addEventListener('click', (event) => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+                event.preventDefault();
+                select(tab.dataset.tab!);
+                history.replaceState(null, '', tab.href);
+            });
+            // Arrow keys move between tabs, as in any tablist.
+            tab.addEventListener('keydown', (event) => {
+                if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+                const next = tabs[(index + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+                select(next.dataset.tab!, true);
+                history.replaceState(null, '', next.href);
+            });
+        });
+
+        select(tabs.find((t) => t.getAttribute('aria-selected') === 'true')!.dataset.tab!);
+    </script>
+</Base>

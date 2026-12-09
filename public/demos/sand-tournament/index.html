@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Twitch Rivals × SAND — Tournament Leaderboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Surfaces are pre-darkened by ~9/255: the grain overlay is grey noise sitting on top
+               of the page, so it lifts every dark surface by that much (measured, near-uniform
+               across the palette). These hexes therefore look too dark on paper — on screen, with
+               the grain composited, they land on the design's intended values. Change the grain
+               opacity and these need re-measuring. */
+            --bg: #020304;
+            --panel: #0C0E10;
+            --panel-dark: #080A0C;
+            --panel-hover: #121416;
+            --footer: #050607;
+            --border: #26282A;
+            --border-soft: #232526;
+            --border-line: #333638;
+            --dash: #4A4D4B;
+            --text: #F0EEE8;
+            --muted: #AEB1AD;
+            --dim: #7E817E;
+            --accent: #FFB957;
+            --accent-hover: #F0C285;
+            --gold: #FFB957;
+            --silver: #AEB9C2;
+            --bronze: #C0714A;
+            --blue: #627D8D;
+            --blue-light: #8DB5C7;
+            --up: #9CC29B;
+            --down: #D08A84;
+            --twitch: #9146FF;
+            --twitch-light: #A96BFF;
+            --discord: #5865F2;
+            --live: #E04A42;
+            --danger-border: #6B4A45;
+            --mono: 'IBM Plex Mono', monospace;
+            --display: 'Bebas Neue', sans-serif;
+            --body: 'Barlow Condensed', sans-serif;
+
+            /* Sections bleed to the viewport edges; their content stays in a centred column of
+               --content-max. Each --shell* is a horizontal padding that collapses to the plain
+               gutter on narrow screens and grows to absorb the overhang on wide ones. */
+            --content-max: 1440px;
+            --gutter: 64px;
+            --gutter-sm: 32px;
+            --shell: max(var(--gutter), calc((100% - var(--content-max)) / 2 + var(--gutter)));
+            --shell-sm: max(var(--gutter-sm), calc((100% - var(--content-max)) / 2 + var(--gutter-sm)));
+            --shell-flush: max(0px, calc((100% - var(--content-max)) / 2));
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body { background: var(--bg); }
+
+        body {
+            color: var(--text);
+            font-family: var(--body);
+            min-height: 100vh;
+        }
+
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { color: var(--accent-hover); }
+
+        /* Numbers must not jitter as live values tick. */
+        .tnum { font-variant-numeric: tabular-nums; }
+
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+        /* ── Ambient layer ──
+           A static grain tile over the page and two drifting gradient layers in the hero.
+           Deliberately cheap: the grain is painted once and never animates, and the hero aura only
+           moves transform/opacity, so a tab left open for the whole tournament costs nothing.
+           All of it is decoration — pointer-events off, opacity low enough never to touch a
+           score's legibility, and motion disabled under prefers-reduced-motion. */
+        .grain {
+            position: fixed; inset: 0; z-index: 100; pointer-events: none;
+            opacity: .11;
+            /* Desaturated fractal noise: feColorMatrix strips the colour feTurbulence generates,
+               otherwise the tile casts faint magenta/green over the page. 300px tile so the repeat
+               never becomes a visible pattern. Static — painted once, then it is just a texture. */
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23g)'/%3E%3C/svg%3E");
+        }
+
+
+        /* Reveal on scroll: a short rise, once, never re-fired. */
+        .reveal { opacity: 0; transform: translateY(16px); }
+        .reveal.in {
+            opacity: 1; transform: none;
+            transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.3,1);
+            transition-delay: var(--reveal-delay, 0ms);
+        }
+
+        @keyframes livePulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+        @keyframes rowSweep { 0% { transform: translateX(-100%); opacity: .9; } 100% { transform: translateX(120%); opacity: 0; } }
+        @keyframes fadeInUp { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: translateY(0); } }
+
+        .page { background: var(--panel); min-height: 100vh; }
+
+        /* ── Status header ── */
+        .status-header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            height: 56px;
+            padding: 0 var(--shell-sm);
+            background: var(--panel-dark);
+            border-bottom: 1px solid var(--border-soft);
+        }
+        .status-header img { height: 26px; width: auto; display: block; }
+        .status-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--dim); }
+        .status-dot.live { background: var(--live); animation: livePulse 1.8s infinite; }
+        .status-dot.finished { background: var(--accent); }
+        .header-title { font-family: var(--display); font-size: 22px; letter-spacing: 2px; color: var(--text); }
+        .header-spacer { flex: 1; }
+        .header-state {
+            font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 2px;
+            color: var(--muted); border: 1px solid var(--dash); padding: 5px 10px;
+        }
+        .header-state.live { color: var(--live); border-color: var(--live); }
+        .header-state.finished { color: var(--accent); border-color: var(--accent); }
+        .header-timer { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--text); }
+
+        /* ── Hero ── */
+        .hero {
+            position: relative;
+            overflow: hidden;
+            background: var(--panel-dark);
+            border-bottom: 1px dashed var(--dash);
+        }
+        /* Two gradient layers drifting at different speeds and directions; where they cross the
+           colour shifts — that is the shimmer. Only transform/opacity animate, so the GPU moves a
+           ready texture and nothing repaints.
+           Stays under the art and under the scrim (z-index auto): over the art it hazed the key
+           art, and pulled into the open left band it just shimmered behind the copy. */
+        .hero-glow {
+            position: absolute; inset: -15%; pointer-events: none;
+            background:
+                radial-gradient(900px 480px at 78% 30%, rgba(98,125,141,.16), transparent 65%),
+                radial-gradient(700px 400px at 20% 90%, rgba(255,185,87,.05), transparent 60%);
+            animation: auraDrift 13s ease-in-out infinite alternate;
+        }
+        .hero-glow::after {
+            content: ''; position: absolute; inset: 0;
+            background:
+                radial-gradient(620px 380px at 52% 18%, rgba(255,185,87,.075), transparent 70%),
+                radial-gradient(560px 420px at 88% 78%, rgba(141,181,199,.085), transparent 70%);
+            animation: auraShimmer 8.5s ease-in-out infinite alternate;
+        }
+        @keyframes auraDrift {
+            from { transform: translate3d(-2%, -1%, 0) scale(1.04); }
+            to   { transform: translate3d(3%, 2%, 0) scale(1.14); }
+        }
+        @keyframes auraShimmer {
+            from { transform: translate3d(4%, 2%, 0) scale(1.1); opacity: .55; }
+            to   { transform: translate3d(-3%, -2%, 0) scale(1); opacity: 1; }
+        }
+        /* Key art. The grunge mask is baked into the asset's alpha, so no clip-path here — and
+           background-size: contain, because cropping would slice those torn edges off.
+           aspect-ratio matches the asset, so the box needs no height of its own. */
+        .hero-art {
+            position: absolute; z-index: 1; top: 50%; right: -3%; width: 76%;
+            aspect-ratio: 2440 / 1434; transform: translateY(-50%);
+            pointer-events: none;
+            background: url("tournament-assets/sand_rivals_art.webp") center / contain no-repeat;
+        }
+
+        /* Scrim: a layer of its own between art and copy, spanning the block's full height.
+           It is not clipped to the art's box and does not follow the art's shape — an overlay
+           bounded by the art would hide the aura inside that rectangle and the edge would show.
+           z-index: the aura paints under the art (auto), scrim over it, copy over everything. */
+        .hero-scrim {
+            position: absolute; z-index: 2; inset: 0; pointer-events: none;
+            background: linear-gradient(90deg, var(--panel-dark) 4%, rgba(8,10,12,.86) 26%, rgba(8,10,12,.4) 46%, transparent 66%);
+        }
+        .hero-shell { position: relative; max-width: var(--content-max); margin-inline: auto; }
+        .hero-inner { position: relative; z-index: 3; padding: 64px 64px 48px; max-width: 760px; }
+        .hero-kicker { font-family: var(--display); font-size: 150px; line-height: .8; letter-spacing: 2px; color: var(--text); text-shadow: 0 4px 40px rgba(0,0,0,.6); }
+        .hero-kicker span { color: var(--accent); }
+        .hero-tagline { font-family: var(--body); font-size: 24px; font-weight: 600; letter-spacing: 1px; color: var(--muted); margin: 22px 0 36px; }
+
+        /* Prize sits under the timer rather than beside it: side by side it only fitted the
+           3-segment countdown, and once DAYS appears before the tournament it wrapped anyway.
+           Stacking makes every state read the same and frees the column width. */
+        .hero-state-block { display: flex; flex-direction: column; align-items: flex-start; gap: 30px; }
+
+        .timer-head { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+        .timer-label { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: 3px; color: var(--accent); }
+        .timer-head .caret { color: var(--accent); font-size: 11px; }
+        .timer-segs { display: flex; }
+        /* content-box on purpose: the page is border-box everywhere, which would make this
+           min-width include the 26px padding — so it governed only the first segment (no padding)
+           and left a wider gap after HOURS than after MINUTES. 72px is the natural width of the
+           widest label (MINUTES/SECONDS), so every segment lands on the same column. */
+        .timer-seg { min-width: 72px; box-sizing: content-box; }
+        .timer-seg + .timer-seg { border-left: 1px dashed var(--dash); padding-left: 26px; margin-left: 26px; }
+        .timer-num { font-family: var(--display); font-size: 88px; line-height: .85; color: var(--text); }
+        .timer-unit { font-family: var(--mono); font-size: 10px; letter-spacing: 2px; color: var(--dim); margin-top: 6px; }
+
+        .prize { padding-bottom: 0; }
+        .prize-amount { font-family: var(--display); font-size: 58px; line-height: 1; color: var(--accent); }
+        .prize-label { font-family: var(--mono); font-size: 11px; letter-spacing: 2px; color: var(--muted); margin-top: 2px; }
+        .prize-by {
+            display: inline-flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 10px;
+            letter-spacing: 1.5px; color: var(--muted); margin-top: 8px; border: 1px dashed var(--dash); padding: 5px 10px;
+        }
+        .prize-by:hover { border-color: var(--twitch); color: #C79BFF; }
+        .prize-by svg { width: 12px; height: 12px; fill: var(--twitch); flex: none; }
+        .prize-by b { color: var(--twitch-light); }
+
+        /* Winner block (finished) */
+        .winner { animation: fadeInUp .6s ease both; }
+        .winner-kicker { font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: 4px; color: var(--accent); margin-bottom: 8px; }
+        .winner-name { font-family: var(--display); font-size: 92px; line-height: .9; color: var(--accent); text-shadow: 0 0 60px rgba(255,185,87,.25); }
+        .winner-meta { display: flex; gap: 26px; align-items: baseline; margin-top: 14px; flex-wrap: wrap; }
+        .winner-score { font-family: var(--mono); font-size: 34px; font-weight: 700; color: var(--text); }
+        .winner-items { font-family: var(--mono); font-size: 13px; letter-spacing: 1px; color: var(--muted); }
+        .winner-players { font-family: var(--body); font-size: 19px; color: var(--muted); margin-top: 8px; letter-spacing: 1px; }
+        .winner-badges { display: flex; align-items: center; gap: 16px; margin-top: 18px; flex-wrap: wrap; }
+        .winner-badge { font-family: var(--display); font-size: 40px; color: var(--text); background: rgba(255,185,87,.12); border: 1px solid var(--accent); padding: 2px 18px; }
+
+        /* ── Buttons ── */
+        .cta-row { display: flex; gap: 14px; margin-top: 36px; flex-wrap: wrap; }
+        .btn {
+            display: inline-flex; align-items: center; gap: 10px; font-family: var(--display);
+            font-size: 22px; letter-spacing: 2px; cursor: pointer; border: none;
+        }
+        .btn svg { width: 17px; height: 17px; fill: currentColor; flex: none; margin-top: -2px; }
+        /* Primary: amber fill with the SAND corner notch. */
+        .btn-primary {
+            background: var(--accent); color: var(--panel-dark); padding: 12px 30px 10px;
+            clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+        }
+        .btn-primary:hover { background: var(--accent-hover); color: var(--panel-dark); }
+        .btn-outline { color: var(--text); border: 1px solid var(--dash); padding: 11px 30px 9px; background: none; }
+        .btn-outline:hover { border-color: var(--blue-light); color: var(--blue-light); }
+        .btn-twitch { background: var(--twitch); color: #fff; padding: 12px 28px 10px; font-size: 21px; }
+        .btn-twitch:hover { background: var(--twitch-light); color: #fff; }
+        .btn-discord { color: var(--text); border: 1px solid var(--dash); padding: 11px 28px 9px; font-size: 21px; }
+        .btn-discord:hover { border-color: var(--discord); color: #8C95F8; }
+        .btn-discord svg { fill: var(--discord); width: 18px; height: 18px; }
+
+        /* Stat strip */
+        .stat-strip {
+            position: relative; z-index: 3; display: grid; grid-template-columns: repeat(4, 1fr);
+            border-top: 1px dashed var(--dash); background: rgba(8,10,12,.7);
+            padding-inline: var(--shell-flush);
+        }
+        .stat { padding: 16px 40px; border-right: 1px dashed var(--border-line); }
+        .stat:first-child { padding-left: 64px; }
+        .stat:last-child { border-right: none; }
+        .stat-num { font-family: var(--display); font-size: 30px; color: var(--text); }
+        .stat-label { font-family: var(--mono); font-size: 10px; letter-spacing: 2px; color: var(--dim); }
+        /* The Twitch cell is a plain link to the SAND directory — no API involved. */
+        .stat-link { position: relative; display: block; color: inherit; transition: background .15s ease; }
+        .stat-link:hover { background: rgba(145,70,255,.08); color: inherit; }
+        .stat-link .stat-num { display: flex; align-items: center; gap: 10px; color: var(--twitch); }
+        .stat-link .stat-num svg { width: 20px; height: 20px; fill: var(--twitch); flex: none; }
+        .stat-out { position: absolute; right: 16px; top: 14px; width: 24px; height: 24px; fill: none; stroke: var(--twitch); stroke-width: 2.4; stroke-linecap: square; }
+
+        /* ── Section shells ── */
+        .section { padding: 52px var(--shell) 20px; }
+        .section-head { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; flex-wrap: wrap; }
+        .section-title { font-family: var(--display); font-size: 44px; letter-spacing: 1px; color: var(--text); line-height: 1; }
+        .section-head .rule { flex: 1; border-top: 1px dashed var(--border-line); min-width: 40px; }
+        .section-note { font-family: var(--mono); font-size: 10px; letter-spacing: 2px; color: var(--dim); }
+
+        /* Anchor button that jumps to the scoring section. */
+        .btn-scoring {
+            display: flex; align-items: center; gap: 8px; font-family: var(--display); font-size: 17px;
+            letter-spacing: 2px; color: var(--text); border: 1px solid var(--dash);
+            padding: 9px 20px 7px; cursor: pointer; background: none; margin-left: 10px;
+        }
+        .btn-scoring:hover { border-color: var(--accent); color: var(--accent); }
+        .btn-scoring .caret { font-size: 13px; color: var(--accent); }
+
+        .lb-search {
+            font-family: var(--mono); font-size: 12px; letter-spacing: 1px; color: var(--text);
+            background: var(--panel-dark); border: 1px solid var(--border-line); padding: 11px 16px; width: 280px; outline: none;
+        }
+        .lb-search:focus { border-color: var(--accent); }
+        .lb-search::placeholder { color: var(--dim); }
+
+        /* ── Podium ── */
+        #podium.hidden { display: none; }
+        .podium-grid { display: grid; grid-template-columns: 1.18fr 1fr 1fr; gap: 18px; align-items: stretch; }
+        .podium-card { background: var(--border); padding: 1px; clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%); }
+        .podium-inner { height: 100%; background: var(--panel-hover); padding: 24px 26px; clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 0 100%); }
+        .podium-card.gold { background: var(--gold); }
+        .podium-card.gold .podium-inner { background: linear-gradient(180deg, #16130D, #111213); box-shadow: inset 0 0 60px rgba(255,185,87,.05); }
+        .podium-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+        .podium-rank { font-family: var(--display); font-size: 84px; line-height: .8; }
+        .podium-rank.r1 { color: var(--gold); }
+        .podium-rank.r2 { color: var(--silver); }
+        .podium-rank.r3 { color: var(--bronze); }
+        .podium-name { font-family: var(--display); font-size: 34px; letter-spacing: 1px; color: var(--text); line-height: 1; margin-top: 6px; }
+        .podium-players { font-family: var(--mono); font-size: 10px; letter-spacing: 1px; color: var(--dim); margin-top: 6px; }
+        .podium-score-row { display: flex; align-items: baseline; gap: 10px; margin-top: 18px; }
+        .podium-score { font-family: var(--mono); font-size: 40px; font-weight: 700; color: var(--text); }
+        .podium-pts { font-family: var(--mono); font-size: 11px; letter-spacing: 1px; color: var(--dim); }
+        .podium-boxes { display: flex; align-items: center; gap: 16px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #3A3D3C; }
+        .box-tally { display: flex; align-items: center; gap: 6px; }
+        .box-tally img { width: 22px; height: 22px; object-fit: contain; }
+        .box-tally span { font-family: var(--mono); font-size: 14px; font-weight: 600; color: var(--text); }
+        .podium-cta {
+            font-family: var(--display); font-size: 16px; letter-spacing: 2px; color: var(--text);
+            border: 1px solid var(--dash); padding: 7px 16px 5px; cursor: pointer; background: none; margin-top: 14px;
+        }
+        .podium-cta:hover { border-color: var(--accent); color: var(--accent); }
+
+        /* Delta chip — text carries the meaning, colour only reinforces it. */
+        .delta-chip { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .5px; color: var(--muted); text-align: right; }
+        .delta-chip.up { color: var(--up); }
+        .delta-chip.down { color: var(--down); }
+
+        /* ── Leaderboard ── */
+        .lb-head, .lb-row {
+            display: grid;
+            grid-template-columns: 48px 44px minmax(0,1fr) 96px 96px 104px 128px 116px 92px;
+            gap: 10px; align-items: center;
+        }
+        .lb.roster .lb-head, .lb.roster .lb-row { grid-template-columns: 48px minmax(0,1fr) 92px; }
+        .lb.roster .lb-col-hide { display: none; }
+        .lb-head {
+            padding: 10px 20px; border-top: 1px solid var(--border-line);
+            border-bottom: 1px dashed var(--dash); background: var(--panel-dark);
+        }
+        .lb-head span { font-family: var(--mono); font-size: 9px; letter-spacing: 2px; color: var(--dim); }
+        .lb-head .col-score { color: var(--text); }
+        .lb-head img { width: 24px; height: 24px; object-fit: contain; }
+        .lb-head .has-tip { cursor: help; border-bottom: 1px dotted var(--dash); width: fit-content; }
+        .lb-wrap { border-bottom: 1px dashed var(--border-line); }
+        .lb-row { padding: 13px 20px; position: relative; cursor: pointer; overflow: hidden; width: 100%; text-align: left; background: none; border: none; font: inherit; color: inherit; }
+        .lb-row:hover { background: var(--panel-hover); }
+        .lb-row .edge { position: absolute; left: 0; top: 0; bottom: 0; width: 3px; }
+        /* Painted sweep when a team's score changes between polls. */
+        .lb-row .sweep {
+            position: absolute; inset: 0; pointer-events: none;
+            background: linear-gradient(100deg, transparent 30%, rgba(255,185,87,.18) 50%, transparent 70%);
+            animation: rowSweep 1.4s ease-out both;
+        }
+        .lb-rank { font-family: var(--display); font-size: 26px; color: var(--text); }
+        .lb-rank.r1 { color: var(--gold); } .lb-rank.r2 { color: var(--silver); } .lb-rank.r3 { color: var(--bronze); }
+        .lb-rank.rest { font-size: 20px; color: var(--dim); }
+        .lb-move { font-family: var(--mono); font-size: 12px; font-weight: 600; color: #55595A; }
+        .lb-move.up { color: var(--up); } .lb-move.down { color: var(--down); }
+        .lb-team { min-width: 0; }
+        .lb-team-name { display: block; font-family: var(--body); font-size: 19px; font-weight: 700; letter-spacing: .5px; color: var(--text); line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .lb-members { display: block; font-family: var(--mono); font-size: 9px; letter-spacing: .5px; color: var(--dim); margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .lb-count { font-family: var(--mono); font-size: 15px; font-weight: 600; color: var(--muted); }
+        .lb-score { font-family: var(--mono); font-size: 21px; font-weight: 700; color: var(--text); }
+        .lb-delta { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .5px; color: var(--muted); }
+        .lb-delta.up { color: var(--up); } .lb-delta.down { color: var(--down); }
+        .lb-ago { font-family: var(--mono); font-size: 10px; letter-spacing: .5px; color: var(--dim); }
+        .lb-detail {
+            font-family: var(--display); font-size: 14px; letter-spacing: 2px; color: var(--muted);
+            border: 1px solid #3A3D3C; padding: 5px 10px 3px; text-align: center;
+        }
+        .lb-row:hover .lb-detail { border-color: var(--accent); color: var(--accent); }
+        .lb-empty { padding: 40px 20px; text-align: center; font-family: var(--mono); font-size: 13px; letter-spacing: 1px; color: var(--dim); }
+
+        /* Expanded team details — participants only; everything else is already in the row. */
+        .lb-details { background: var(--panel-dark); padding: 22px 32px 24px; animation: fadeInUp .3s ease both; }
+        .lb-details-kicker { font-family: var(--mono); font-size: 10px; letter-spacing: 3px; color: var(--accent); margin-bottom: 14px; }
+        .roster-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+        /* No avatar: we pull nothing from Twitch, and a placeholder circle only implies we do.
+           The whole card is the link when a channel is provided; the arrow marks it as leaving. */
+        .roster-card {
+            position: relative; display: block; min-width: 0;
+            background: var(--panel); border: 1px solid var(--border);
+            padding: 13px 34px 14px 16px; overflow: hidden;
+            transition: background .15s ease, border-color .15s ease;
+        }
+        a.roster-card { cursor: pointer; }
+        a.roster-card:hover { background: var(--panel-hover); border-color: var(--twitch); }
+        /* Hatching wipes in from the right — the mechanical, non-bouncy hover the design asks for. */
+        a.roster-card::before {
+            content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 90px; pointer-events: none;
+            background: repeating-linear-gradient(45deg, rgba(145,70,255,.16) 0 2px, transparent 2px 8px);
+            opacity: 0; transform: translateX(14px);
+            transition: opacity .18s ease, transform .18s ease;
+        }
+        a.roster-card:hover::before { opacity: 1; transform: translateX(0); }
+        .roster-name { display: block; font-family: var(--body); font-size: 17px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .roster-link { display: flex; align-items: center; gap: 5px; margin-top: 9px; font-family: var(--mono); font-size: 9px; letter-spacing: .5px; color: var(--twitch-light); }
+        .roster-link svg { width: 10px; height: 10px; fill: currentColor; flex: none; }
+        a.roster-card:hover .roster-link { color: #C79BFF; }
+        .roster-none { display: block; margin-top: 9px; font-family: var(--mono); font-size: 9px; letter-spacing: .5px; color: var(--dim); }
+        /* Same leaving-the-site arrow as the WATCH cell in the stat strip. */
+        .roster-out {
+            position: absolute; right: 11px; top: 11px; width: 15px; height: 15px; pointer-events: none;
+            fill: none; stroke: var(--dim); stroke-width: 2.4; stroke-linecap: square;
+            transition: stroke .15s ease, transform .15s ease;
+        }
+        a.roster-card:hover .roster-out { stroke: var(--twitch-light); transform: translate(2px, -2px); }
+
+        /* ── How scoring works ── */
+        .scoring { background: var(--panel-dark); border-top: 1px dashed var(--dash); padding-bottom: 32px; }
+        .scoring-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+        .scoring-card { display: flex; gap: 22px; background: var(--panel); border: 1px solid var(--border); padding: 24px; align-items: center; position: relative; overflow: hidden; }
+        /* Hatched corner — amber for Alarm Box, blue for Blackbox. */
+        .scoring-card .hatch { position: absolute; right: -20px; top: -20px; width: 120px; height: 120px; pointer-events: none; }
+        .scoring-card.alarm .hatch { background: repeating-linear-gradient(45deg, rgba(255,185,87,.06) 0 2px, transparent 2px 9px); }
+        .scoring-card.blackbox .hatch { background: repeating-linear-gradient(45deg, rgba(98,125,141,.10) 0 2px, transparent 2px 9px); }
+        .scoring-card img { width: 104px; height: 104px; object-fit: contain; flex: none; filter: drop-shadow(0 8px 20px rgba(0,0,0,.5)); }
+        .scoring-card .pts-row { display: flex; align-items: baseline; gap: 14px; }
+        .scoring-card .pts-name { font-family: var(--display); font-size: 32px; color: var(--text); }
+        .scoring-card .pts-val { font-family: var(--display); font-size: 32px; color: var(--accent); }
+        .scoring-card .pts-val.blue { color: var(--blue); }
+        .scoring-card .pts-desc { font-family: var(--body); font-size: 16px; color: var(--muted); margin-top: 6px; max-width: 420px; }
+
+        /* Four-step mechanic — interlocking chevrons; the arrows carry the flow. */
+        .steps { display: flex; align-items: stretch; }
+        .step {
+            flex: 1; padding: 24px 36px 26px 46px; margin-left: -15px;
+            clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 50%, calc(100% - 24px) 100%, 0 100%, 24px 50%);
+        }
+        .step:first-child {
+            padding: 24px 36px 26px 26px; margin-left: 0;
+            clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 50%, calc(100% - 24px) 100%, 0 100%);
+        }
+        /* Each step sits a shade lighter than the last, so the chain reads left to right. */
+        .step-1 { background: #0E1012; }
+        .step-2 { background: #121416; }
+        .step-3 { background: #151719; }
+        /* The payoff step is tinted blue and squares off — the chain ends here. */
+        .step-4 {
+            background: linear-gradient(180deg, #0E1A22, #0E1316); padding-right: 26px;
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 24px 50%);
+        }
+        .step-n { font-family: var(--display); font-size: 42px; line-height: 1; color: var(--accent); }
+        .step-4 .step-n { color: var(--blue-light); }
+        .step-title { font-family: var(--body); font-size: 19px; font-weight: 700; color: var(--text); margin-top: 10px; }
+        .step-body { font-family: var(--body); font-size: 15px; color: var(--muted); margin-top: 5px; }
+
+        .scoring-note { margin-top: 22px; background: var(--panel); border: 1px solid var(--danger-border); padding: 20px 26px; position: relative; overflow: hidden; }
+        .scoring-note .stripe { position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: repeating-linear-gradient(-45deg, #B9554F 0 8px, var(--panel) 8px 16px); opacity: .8; }
+        .scoring-note h3 { font-family: var(--display); font-size: 30px; font-weight: 400; color: var(--text); padding-left: 16px; }
+        .scoring-note p { font-family: var(--body); font-size: 17px; color: var(--muted); padding-left: 16px; margin-top: 4px; max-width: 900px; line-height: 1.45; }
+        .scoring-note p b { color: var(--text); font-weight: 700; }
+
+        /* ── Community ── */
+        .community { position: relative; padding: 84px var(--shell); background: var(--footer); border-top: 1px dashed var(--dash); overflow: hidden; }
+        .community-glow { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(700px 340px at 50% 110%, rgba(255,185,87,.07), transparent 70%); }
+        .community-inner { position: relative; display: flex; flex-direction: column; align-items: center; gap: 26px; }
+        .community-inner img { width: 360px; max-width: 80%; display: block; }
+        .community-tagline { font-family: var(--body); font-size: 21px; font-weight: 500; letter-spacing: 1.5px; color: var(--muted); text-align: center; }
+        .community-btns { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+
+        /* ── Footer ── */
+        .footer { padding: 36px var(--shell); background: var(--footer); border-top: 1px dashed var(--dash); display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+        .footer-title { font-family: var(--display); font-size: 26px; letter-spacing: 2px; color: var(--text); }
+        .footer-title span { color: var(--dim); }
+        .footer-status { font-family: var(--mono); font-size: 10px; letter-spacing: 1px; color: var(--dim); width: 100%; }
+        .footer-status.error { color: var(--down); }
+
+        /* ── Responsive (≤900px — recomposed, not scaled down) ── */
+        @media (max-width: 900px) {
+            :root { --gutter: 16px; --gutter-sm: 16px; }
+            .status-header { height: 48px; gap: 10px; }
+            .header-title { font-size: 16px; }
+            .header-state { font-size: 9px; padding: 4px 7px; }
+                .hero-inner { padding: 28px 20px 22px; max-width: none; }
+            .hero-kicker { font-size: 72px; }
+            .hero-tagline { font-size: 16px; margin: 14px 0 20px; }
+            /* Landscape art in a narrow column: park it across the top under the title and
+               darken downward, rather than shrinking the desktop composition. */
+            .hero-art {
+                top: -3%; left: -20%; right: -20%; width: auto; transform: none;
+            }
+            .hero-scrim {
+                background: linear-gradient(180deg, rgba(8,10,12,.15) 0%, rgba(8,10,12,.55) 34%, rgba(8,10,12,.9) 58%, var(--panel-dark) 78%);
+            }
+            .hero-state-block { gap: 22px; }
+            .timer-num { font-size: 44px; }
+            .timer-seg { min-width: 56px; }
+            .timer-seg + .timer-seg { padding-left: 14px; margin-left: 14px; }
+            .prize-amount { font-size: 40px; }
+            .winner-name { font-size: 48px; }
+            .winner-badge { font-size: 24px; }
+            .cta-row { margin-top: 22px; flex-direction: column; }
+            .btn { justify-content: center; font-size: 19px; }
+            .stat-strip { grid-template-columns: 1fr 1fr; }
+            .stat, .stat:first-child { padding: 12px 16px; }
+            .stat:nth-child(2n) { border-right: none; }
+            .stat:nth-child(n+3) { border-top: 1px dashed var(--dash); }
+            .stat-out { display: none; }
+            .section { padding: 24px var(--shell) 8px; }
+            .section-title { font-size: 26px; }
+            .btn-scoring { margin-left: 0; font-size: 14px; padding: 7px 14px 5px; }
+            .lb-search { width: 100%; }
+            .podium-grid { grid-template-columns: 1fr; }
+            .podium-rank { font-size: 52px; }
+            /* Leaderboard collapses to rank · movement · team · score. */
+            .lb-head { display: none; }
+            .lb-row { grid-template-columns: 30px 26px minmax(0,1fr) auto; padding: 11px 8px; gap: 10px; }
+            .lb.roster .lb-row { grid-template-columns: 30px minmax(0,1fr); }
+            .lb-col-mobile-hide { display: none; }
+            .lb-rank { font-size: 18px; }
+            .lb-rank.rest { font-size: 16px; }
+            .lb-team-name { font-size: 16px; }
+            .lb-details { padding: 16px; }
+            .roster-grid { grid-template-columns: 1fr; gap: 8px; }
+            .scoring-cards { grid-template-columns: 1fr; }
+            .scoring-card { padding: 16px; gap: 14px; }
+            .scoring-card img { width: 60px; height: 60px; }
+            .scoring-card .pts-name, .scoring-card .pts-val { font-size: 22px; }
+            /* The chevron chain turns vertical: arrows point down instead of right. */
+            .steps { flex-direction: column; }
+            .step, .step:first-child {
+                margin-left: 0; margin-top: -12px; padding: 18px 20px 26px;
+                clip-path: polygon(0 0, 50% 12px, 100% 0, 100% calc(100% - 12px), 50% 100%, 0 calc(100% - 12px));
+            }
+            .step:first-child {
+                margin-top: 0;
+                clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), 50% 100%, 0 calc(100% - 12px));
+            }
+            .step-4 { padding-bottom: 18px; clip-path: polygon(0 0, 50% 12px, 100% 0, 100% 100%, 0 100%); }
+            .step-n { font-size: 32px; }
+            .community { padding: 40px var(--shell); }
+            .community-inner img { width: 200px; }
+            .community-btns { flex-direction: column; width: 100%; }
+            .footer { padding: 24px var(--shell); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+            /* The ambient layer exists only to move — with motion off it is just haze, so drop it.
+               Revealed content must stay put and visible rather than hang at opacity 0. */
+            .reveal { opacity: 1; transform: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <!-- ══════════ STATUS HEADER ══════════ -->
+        <header class="status-header">
+            <img src="tournament-assets/sand-logo.webp" alt="SAND">
+            <span class="status-dot" id="status-dot"></span>
+            <span class="header-title">TWITCH RIVALS</span>
+            <span class="header-spacer"></span>
+            <span class="header-state" id="header-state">—</span>
+            <span class="header-timer tnum" id="header-timer"></span>
+        </header>
+
+        <!-- ══════════ HERO ══════════ -->
+        <section class="hero">
+            <div class="hero-glow"></div>
+            <!-- The decor is anchored to this centred column, not to the viewport, so it keeps its
+                 place next to the copy however wide the screen gets. -->
+            <div class="hero-shell">
+                <div class="hero-art" aria-hidden="true"></div>
+                <div class="hero-scrim" aria-hidden="true"></div>
+            <div class="hero-inner">
+                <h1 class="hero-kicker">TWITCH<br><span>RIVALS</span></h1>
+                <div class="hero-tagline" id="hero-tagline">SAND EXTRACTION TOURNAMENT · ONE $10,000 WINNER</div>
+                <!-- State-driven block: countdown (Upcoming/Live) or champion (Finished) -->
+                <div id="hero-state-block"></div>
+                <div class="cta-row">
+                    <a class="btn btn-primary" href="#leaderboard" id="hero-cta">VIEW LEADERBOARD</a>
+                    <a class="btn btn-outline" href="https://store.steampowered.com/app/1431300/SAND_Raiders_of_Sophie/" target="_blank" rel="noopener">
+                        <svg viewBox="0 0 24 24"><path d="M12 1.2A10.8 10.8 0 0 0 1.24 11.06l5.79 2.39a3.05 3.05 0 0 1 1.72-.53h.15l2.58-3.73v-.05a4.08 4.08 0 1 1 4.08 4.08h-.09l-3.67 2.62v.13a3.06 3.06 0 0 1-6.04.71l-4.14-1.71A10.8 10.8 0 1 0 12 1.2zm-4.2 16.4-1.33-.55a2.29 2.29 0 0 0 4.24-.16 2.29 2.29 0 0 0-1.24-3 2.28 2.28 0 0 0-1.75-.03l1.37.57a1.69 1.69 0 0 1-1.29 3.12zm10.48-8.44a2.72 2.72 0 1 0-2.72 2.72 2.72 2.72 0 0 0 2.72-2.72zm-4.76 0a2.04 2.04 0 1 1 2.04 2.04 2.04 2.04 0 0 1-2.04-2.04z"/></svg>
+                        <span>GET SAND ON STEAM</span>
+                    </a>
+                </div>
+            </div>
+            </div><!-- /hero-shell -->
+            <!-- Stat strip: every value computed from the leaderboard payload -->
+            <div class="stat-strip">
+                <div class="stat">
+                    <div class="stat-num tnum" id="stat-teams">—</div>
+                    <div class="stat-label">TEAMS</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-num tnum" id="stat-players">—</div>
+                    <div class="stat-label" id="stat-players-label">PLAYERS</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-num tnum" id="stat-duration">—</div>
+                    <div class="stat-label">TOURNAMENT DURATION</div>
+                </div>
+                <a class="stat stat-link" href="https://www.twitch.tv/directory/category/sand" target="_blank" rel="noopener">
+                    <svg class="stat-out" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18L18 6M18 6H9.5M18 6v8.5"></path></svg>
+                    <div class="stat-num">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714zM11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714z"/></svg>
+                        <span>WATCH</span>
+                    </div>
+                    <div class="stat-label">SAND ON TWITCH</div>
+                </a>
+            </div>
+        </section>
+
+        <!-- ══════════ PODIUM ══════════ -->
+        <section class="section" id="podium">
+            <div class="section-head reveal">
+                <h2 class="section-title" id="podium-title">CURRENT STANDINGS</h2>
+                <span class="rule"></span>
+                <span class="section-note" id="podium-note">RECALCULATED AFTER EVERY EXTRACTION</span>
+            </div>
+            <div class="podium-grid reveal" id="podium-grid"></div>
+        </section>
+
+        <!-- ══════════ LEADERBOARD ══════════ -->
+        <section class="section" id="leaderboard">
+            <div class="section-head reveal">
+                <h2 class="section-title" id="lb-title">LEADERBOARD</h2>
+                <a class="btn-scoring" href="#scoring"><span>HOW SCORING WORKS</span><span class="caret">▾</span></a>
+                <span class="rule"></span>
+                <input class="lb-search" id="lb-search" type="search" autocomplete="off"
+                       placeholder="JUMP TO TEAM OR PLAYER" aria-label="Jump to team or player">
+            </div>
+            <div class="lb reveal" id="lb">
+                <div class="lb-head">
+                    <span>RANK</span>
+                    <span class="lb-col-hide has-tip" title="Position change since the last leaderboard recalculation. Any extraction — the team's own or an opponent's — can move a team up or down.">Δ ⓘ</span>
+                    <span>TEAM</span>
+                    <span class="lb-col-hide lb-col-mobile-hide has-tip" title="Alarm Boxes · 10 points each"><img src="tournament-assets/icon-alarm.png" alt="Alarm Boxes ×10"></span>
+                    <span class="lb-col-hide lb-col-mobile-hide has-tip" title="Blackboxes · 5 points each"><img src="tournament-assets/icon-blackbox.png" alt="Blackboxes ×5"></span>
+                    <span class="lb-col-hide col-score">SCORE</span>
+                    <span class="lb-col-hide lb-col-mobile-hide">LATEST CHANGE</span>
+                    <span class="lb-col-hide lb-col-mobile-hide">LAST EXTRACTION</span>
+                    <span class="lb-col-hide lb-col-mobile-hide"></span>
+                </div>
+                <div id="lb-body"></div>
+            </div>
+        </section>
+
+        <!-- ══════════ HOW SCORING WORKS ══════════ -->
+        <section class="section scoring" id="scoring">
+            <div class="section-head reveal">
+                <h2 class="section-title">HOW SCORING WORKS</h2>
+                <span class="rule"></span>
+            </div>
+            <div class="scoring-cards reveal">
+                <div class="scoring-card alarm">
+                    <span class="hatch"></span>
+                    <img src="tournament-assets/icon-alarm.png" alt="Alarm Box">
+                    <div>
+                        <div class="pts-row"><span class="pts-name">ALARM BOX</span><span class="pts-val">10 PTS</span></div>
+                        <div class="pts-desc">Can appear on any island with a certain chance. Commonly found on piers and near Trampler loading areas. Listen for its constant clicking sound.</div>
+                    </div>
+                </div>
+                <div class="scoring-card blackbox">
+                    <span class="hatch"></span>
+                    <img src="tournament-assets/icon-blackbox.png" alt="Blackbox">
+                    <div>
+                        <div class="pts-row"><span class="pts-name">BLACKBOX</span><span class="pts-val blue">5 PTS</span></div>
+                        <div class="pts-desc">Appears near the reactor of an enemy Trampler after the Trampler has been destroyed.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="steps reveal">
+                <div class="step step-1">
+                    <div class="step-n">01</div>
+                    <div class="step-title">FIND SCORING ITEMS</div>
+                    <div class="step-body">Locate Alarm Boxes and Blackboxes during expeditions on official tournament servers.</div>
+                </div>
+                <div class="step step-2">
+                    <div class="step-n">02</div>
+                    <div class="step-title">EXTRACT SUCCESSFULLY</div>
+                    <div class="step-body">Scoring items must reach the players’ orbit inventories through a successful extraction.</div>
+                </div>
+                <div class="step step-3">
+                    <div class="step-n">03</div>
+                    <div class="step-title">INVENTORIES COMBINE</div>
+                    <div class="step-body">The orbit inventories of all three players count toward one team score.</div>
+                </div>
+                <div class="step step-4">
+                    <div class="step-n">04</div>
+                    <div class="step-title">SCORE RECALCULATED</div>
+                    <div class="step-body">After every extraction the server recounts all items. The score can go up or down.</div>
+                </div>
+            </div>
+
+            <div class="scoring-note reveal">
+                <span class="stripe"></span>
+                <h3>YOUR SCORE CAN DECREASE</h3>
+                <p>Points count only the Alarm Boxes and Blackboxes <b>currently held</b> in the team's combined orbit inventories — not everything the team collected over the tournament. An item stops counting the moment it leaves those inventories: if you <b>sell it</b>, <b>spend it on the progression tree</b>, or take it back into an expedition and lose it, the team score drops at the next recalculation. Treat scoring items as the score itself and hold on to them until the tournament ends.</p>
+            </div>
+        </section>
+
+        <!-- ══════════ COMMUNITY ══════════ -->
+        <section class="community">
+            <div class="community-glow"></div>
+            <div class="community-inner reveal">
+                <img src="tournament-assets/sand-logo.webp" alt="SAND — Raiders of Sophie">
+                <div class="community-tagline">FOLLOW THE TOURNAMENT. JOIN THE EXPEDITION.</div>
+                <div class="community-btns">
+                    <a class="btn btn-primary" href="https://store.steampowered.com/app/1431300/SAND_Raiders_of_Sophie/" target="_blank" rel="noopener">
+                        <svg viewBox="0 0 24 24"><path d="M12 1.2A10.8 10.8 0 0 0 1.24 11.06l5.79 2.39a3.05 3.05 0 0 1 1.72-.53h.15l2.58-3.73v-.05a4.08 4.08 0 1 1 4.08 4.08h-.09l-3.67 2.62v.13a3.06 3.06 0 0 1-6.04.71l-4.14-1.71A10.8 10.8 0 1 0 12 1.2zm-4.2 16.4-1.33-.55a2.29 2.29 0 0 0 4.24-.16 2.29 2.29 0 0 0-1.24-3 2.28 2.28 0 0 0-1.75-.03l1.37.57a1.69 1.69 0 0 1-1.29 3.12zm10.48-8.44a2.72 2.72 0 1 0-2.72 2.72 2.72 2.72 0 0 0 2.72-2.72zm-4.76 0a2.04 2.04 0 1 1 2.04 2.04 2.04 2.04 0 0 1-2.04-2.04z"/></svg>
+                        <span>GET SAND ON STEAM</span>
+                    </a>
+                    <a class="btn btn-twitch" href="https://www.twitch.tv/directory/category/sand" target="_blank" rel="noopener">
+                        <svg viewBox="0 0 24 24"><path d="M6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714zM11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714z"/></svg>
+                        <span>WATCH ON TWITCH</span>
+                    </a>
+                    <a class="btn btn-discord" href="https://discord.gg/sandgame" target="_blank" rel="noopener">
+                        <svg viewBox="0 0 24 24"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+                        <span>JOIN DISCORD</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ══════════ FOOTER ══════════ -->
+        <footer class="footer">
+            <span class="footer-title">TWITCH RIVALS <span>×</span> SAND</span>
+            <span class="footer-status" id="footer-status"></span>
+        </footer>
+    </div>
+
+    <div class="grain" aria-hidden="true"></div>
+
+    <script src="mock.js"></script>
+    <script>
+        'use strict';
+
+        // Endpoint (relative). Literal string asserted by a test: Tournament/Leaderboard
+        const LEADERBOARD_URL = 'Tournament/Leaderboard';
+        const POLL_INTERVAL_MS = 4000; // portfolio demo: faster than the live 15s so changes are visible
+
+        const ALARM_POINTS = 10;
+        const BLACKBOX_POINTS = 5;
+
+        const TWITCH_PATH = 'M6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714zM11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714z';
+
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+        let lastData = null;      // last successfully fetched payload (kept on fetch error)
+        let hasError = false;
+        let expandedTeam = null;  // teamName of the expanded row
+        let query = '';           // "jump to team or player" filter
+        let scoreByTeam = {};     // teamName → score at the previous poll, to detect extractions
+        let flashUntil = {};      // teamName → timestamp while the update sweep is showing
+
+        // ── helpers ──
+        function el(tag, className, text) {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            if (text !== undefined && text !== null) node.textContent = text;
+            return node;
+        }
+
+        // Parse a UTC timestamp that may lack a trailing 'Z'.
+        function parseUtc(value) {
+            if (!value) return null;
+            const normalized = /[zZ]|[+-]\d{2}:?\d{2}$/.test(value) ? value : value + 'Z';
+            const date = new Date(normalized);
+            return isNaN(date.getTime()) ? null : date;
+        }
+
+        // Relative time such as "12 MIN AGO"; "NO EXTRACTION YET" when null.
+        function relativeTime(value) {
+            const date = parseUtc(value);
+            if (!date) return 'NO EXTRACTION YET';
+            const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
+            if (seconds < 60) return Math.max(0, seconds) + ' SEC AGO';
+            if (seconds < 3600) return Math.floor(seconds / 60) + ' MIN AGO';
+            if (seconds < 86400) return Math.floor(seconds / 3600) + ' H AGO';
+            return Math.floor(seconds / 86400) + ' D AGO';
+        }
+
+        // Breaks a positive second-count into DD/HH/MM/SS segment tuples.
+        function timerSegments(totalSeconds) {
+            const s = Math.max(0, Math.floor(totalSeconds));
+            const days = Math.floor(s / 86400);
+            const hours = Math.floor((s % 86400) / 3600);
+            const minutes = Math.floor((s % 3600) / 60);
+            const secs = s % 60;
+            const pad = n => String(n).padStart(2, '0');
+            return days > 0
+                ? [[pad(days), 'DAYS'], [pad(hours), 'HRS'], [pad(minutes), 'MINS'], [pad(secs), 'SECS']]
+                : [[pad(hours), 'HOURS'], [pad(minutes), 'MINUTES'], [pad(secs), 'SECONDS']];
+        }
+
+        function shortTimer(totalSeconds) {
+            const s = Math.max(0, Math.floor(totalSeconds));
+            const days = Math.floor(s / 86400);
+            const pad = n => String(n).padStart(2, '0');
+            const hours = Math.floor((s % 86400) / 3600);
+            const minutes = Math.floor((s % 3600) / 60);
+            const secs = s % 60;
+            return (days > 0 ? days + 'D ' : '') + pad(hours) + ':' + pad(minutes) + ':' + pad(secs);
+        }
+
+        function isSafeUrl(url) {
+            return typeof url === 'string' && /^https?:\/\//i.test(url);
+        }
+
+        function membersPlainText(members) {
+            return (members || []).map(m => m.displayName || '').join(' · ');
+        }
+
+        function arrowIcon() {
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('viewBox', '0 0 24 24');
+            svg.setAttribute('class', 'roster-out');
+            svg.setAttribute('aria-hidden', 'true');
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', 'M6 18L18 6M18 6H9.5M18 6v8.5');
+            svg.appendChild(path);
+            return svg;
+        }
+
+        function twitchIcon(size) {
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('viewBox', '0 0 24 24');
+            if (size) { svg.style.width = size; svg.style.height = size; }
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', TWITCH_PATH);
+            svg.appendChild(path);
+            return svg;
+        }
+
+        // ── countdown target for the current state ──
+        function countdownTarget(data) {
+            if (!data) return null;
+            if (data.state === 'Upcoming') return { label: 'TOURNAMENT STARTS IN', at: parseUtc(data.startTime) };
+            if (data.state === 'Live') return { label: 'TIME REMAINING', at: parseUtc(data.endTime) };
+            return null; // Finished: no countdown
+        }
+
+        // Rebuilds only the hero countdown + header timer (ticks every second).
+        function renderCountdown() {
+            const block = document.getElementById('hero-state-block');
+            const headerTimer = document.getElementById('header-timer');
+            if (!lastData) return;
+
+            if (lastData.state === 'Finished') {
+                headerTimer.textContent = '';
+                return; // hero champion block is rendered by renderAll, not per-second
+            }
+
+            const target = countdownTarget(lastData);
+            if (target && !target.at) {
+                // Live with no schedule configured: nothing to count down to — hide the block instead
+                // of freezing a 00:00:00 timer.
+                headerTimer.textContent = '';
+                block.textContent = '';
+                return;
+            }
+
+            const remaining = target && target.at ? (target.at.getTime() - Date.now()) / 1000 : 0;
+            headerTimer.textContent = target && target.at ? shortTimer(remaining) : '';
+
+            // Rebuild the countdown portion only if the block isn't already a countdown.
+            let timer = block.querySelector('.timer-segs');
+            let label = block.querySelector('.timer-label');
+            if (!timer) {
+                block.textContent = '';
+                const wrapper = el('div', 'hero-state-block');
+
+                const timerCol = el('div');
+                const head = el('div', 'timer-head');
+                label = el('span', 'timer-label', target ? target.label : '');
+                head.appendChild(label);
+                head.appendChild(el('span', 'caret', '▸'));
+                timerCol.appendChild(head);
+                timer = el('div', 'timer-segs');
+                timerCol.appendChild(timer);
+                wrapper.appendChild(timerCol);
+
+                wrapper.appendChild(buildPrize());
+                block.appendChild(wrapper);
+            }
+            if (label && target) label.textContent = target.label;
+
+            // Refresh segment numbers.
+            const segs = timerSegments(target && target.at ? remaining : 0);
+            timer.textContent = '';
+            segs.forEach(([num, unit]) => {
+                const seg = el('div', 'timer-seg');
+                seg.appendChild(el('div', 'timer-num tnum', num));
+                seg.appendChild(el('div', 'timer-unit', unit));
+                timer.appendChild(seg);
+            });
+        }
+
+        function buildPrizeBy() {
+            const by = document.createElement('a');
+            by.className = 'prize-by';
+            by.setAttribute('href', 'https://www.twitch.tv/theburntpeanut');
+            by.setAttribute('target', '_blank');
+            by.setAttribute('rel', 'noopener');
+            by.appendChild(twitchIcon());
+            const label = el('span');
+            label.appendChild(document.createTextNode('PRESENTED BY '));
+            label.appendChild(el('b', null, 'THEBURNTPEANUT'));
+            by.appendChild(label);
+            return by;
+        }
+
+        function buildPrize() {
+            const prize = el('div', 'prize');
+            prize.appendChild(el('div', 'prize-amount', '$10,000'));
+            prize.appendChild(el('div', 'prize-label', 'FIRST PLACE PRIZE'));
+            prize.appendChild(buildPrizeBy());
+            return prize;
+        }
+
+        // Builds the Finished champion block from the top team.
+        function buildChampion(top) {
+            const wrap = el('div', 'winner');
+            wrap.appendChild(el('div', 'winner-kicker', 'TWITCH RIVALS CHAMPIONS · FINAL RESULTS'));
+            wrap.appendChild(el('div', 'winner-name', top ? top.teamName : '—'));
+
+            const meta = el('div', 'winner-meta');
+            meta.appendChild(el('span', 'winner-score tnum', (top ? top.score : 0) + ' POINTS'));
+            if (top) {
+                meta.appendChild(el('span', 'winner-items',
+                    top.alarmLockBoxCount + ' ALARM BOXES · ' + top.blackBoxCount + ' BLACKBOXES'));
+            }
+            wrap.appendChild(meta);
+
+            if (top) wrap.appendChild(el('div', 'winner-players', membersPlainText(top.members)));
+
+            const badges = el('div', 'winner-badges');
+            badges.appendChild(el('span', 'winner-badge', '$10,000 WINNER'));
+            badges.appendChild(buildPrizeBy());
+            wrap.appendChild(badges);
+            return wrap;
+        }
+
+        // ── shared cells ──
+        function rankSuffix(position) {
+            return position === 1 ? ' r1' : position === 2 ? ' r2' : position === 3 ? ' r3' : position <= 10 ? '' : ' rest';
+        }
+
+        // Wording carries the change; colour only reinforces it. A team that has never extracted
+        // has no delta to report — saying "no change" there would imply it had been recalculated.
+        function deltaText(team) {
+            if (!team.lastExtractionAt) return 'NO EXTRACTION YET';
+            const delta = team.scoreDelta;
+            if (delta > 0) return '+' + delta + ' AFTER EXTRACTION';
+            if (delta < 0) return '−' + Math.abs(delta) + ' AFTER EXTRACTION';
+            return 'NO CHANGE';
+        }
+
+        function deltaClass(team) {
+            if (!team.lastExtractionAt) return '';
+            return team.scoreDelta > 0 ? ' up' : team.scoreDelta < 0 ? ' down' : '';
+        }
+
+        function buildBoxTally(src, alt, count) {
+            const tally = el('span', 'box-tally');
+            const img = el('img');
+            img.setAttribute('src', src);
+            img.setAttribute('alt', alt);
+            tally.appendChild(img);
+            tally.appendChild(el('span', 'tnum', '×' + count));
+            return tally;
+        }
+
+        // ── podium ──
+        function buildPodiumCard(team) {
+            const card = el('div', 'podium-card' + (team.position === 1 ? ' gold' : ''));
+            const inner = el('div', 'podium-inner');
+
+            const top = el('div', 'podium-top');
+            top.appendChild(el('span', 'podium-rank r' + team.position, String(team.position).padStart(2, '0')));
+            top.appendChild(el('span', 'delta-chip' + deltaClass(team), deltaText(team)));
+            inner.appendChild(top);
+
+            inner.appendChild(el('div', 'podium-name', team.teamName));
+            inner.appendChild(el('div', 'podium-players', membersPlainText(team.members)));
+
+            const scoreRow = el('div', 'podium-score-row');
+            scoreRow.appendChild(el('span', 'podium-score tnum', String(team.score)));
+            scoreRow.appendChild(el('span', 'podium-pts', 'PTS'));
+            inner.appendChild(scoreRow);
+
+            const boxes = el('div', 'podium-boxes');
+            boxes.appendChild(buildBoxTally('tournament-assets/icon-alarm.png', 'Alarm Boxes', team.alarmLockBoxCount));
+            boxes.appendChild(buildBoxTally('tournament-assets/icon-blackbox.png', 'Blackboxes', team.blackBoxCount));
+            inner.appendChild(boxes);
+
+            const cta = el('button', 'podium-cta', 'TEAM DETAILS');
+            cta.setAttribute('type', 'button');
+            cta.addEventListener('click', () => openTeam(team.teamName));
+            inner.appendChild(cta);
+
+            card.appendChild(inner);
+            return card;
+        }
+
+        // ── leaderboard rows ──
+        function buildRow(team, roster) {
+            const wrap = el('div', 'lb-wrap');
+
+            const row = el('button', 'lb-row');
+            row.setAttribute('type', 'button');
+            row.setAttribute('aria-expanded', String(expandedTeam === team.teamName));
+
+            // Before the start there is no standing to rank, so the roster stays unmedalled —
+            // gold/silver/bronze on an alphabetical list would read as a podium.
+            const edge = el('span', 'edge');
+            if (!roster && team.position === 1) edge.style.background = 'var(--gold)';
+            else if (!roster && team.position === 2) edge.style.background = 'var(--silver)';
+            else if (!roster && team.position === 3) edge.style.background = 'var(--bronze)';
+            else edge.style.display = 'none';
+            row.appendChild(edge);
+
+            if (flashUntil[team.teamName] > Date.now()) row.appendChild(el('span', 'sweep'));
+
+            row.appendChild(el('span', 'lb-rank tnum' + (roster ? ' rest' : rankSuffix(team.position)),
+                String(team.position).padStart(2, '0')));
+
+            if (!roster) {
+                // Movement indicator — arrow plus a screen-reader sentence.
+                const move = el('span', 'lb-move lb-col-hide tnum');
+                const d = team.positionDelta;
+                if (d > 0) { move.classList.add('up'); move.textContent = '↑' + d; move.setAttribute('aria-label', 'Moved up ' + d + ' positions'); }
+                else if (d < 0) { move.classList.add('down'); move.textContent = '↓' + Math.abs(d); move.setAttribute('aria-label', 'Moved down ' + Math.abs(d) + ' positions'); }
+                else { move.textContent = '—'; move.setAttribute('aria-label', 'Position unchanged'); }
+                move.setAttribute('title', "Position change since the last leaderboard recalculation (own or opponents' extractions)");
+                row.appendChild(move);
+            }
+
+            const teamCell = el('span', 'lb-team');
+            teamCell.appendChild(el('span', 'lb-team-name', team.teamName));
+            teamCell.appendChild(el('span', 'lb-members', membersPlainText(team.members)));
+            row.appendChild(teamCell);
+
+            if (!roster) {
+                row.appendChild(el('span', 'lb-count lb-col-hide lb-col-mobile-hide tnum', '×' + team.alarmLockBoxCount));
+                row.appendChild(el('span', 'lb-count lb-col-hide lb-col-mobile-hide tnum', '×' + team.blackBoxCount));
+                row.appendChild(el('span', 'lb-score lb-col-hide tnum', String(team.score)));
+                row.appendChild(el('span', 'lb-delta lb-col-hide lb-col-mobile-hide' + deltaClass(team), deltaText(team)));
+                row.appendChild(el('span', 'lb-ago lb-col-hide lb-col-mobile-hide', relativeTime(team.lastExtractionAt)));
+            }
+
+            row.appendChild(el('span', 'lb-detail lb-col-hide lb-col-mobile-hide',
+                expandedTeam === team.teamName ? 'CLOSE' : 'DETAILS'));
+
+            row.addEventListener('click', () => {
+                expandedTeam = expandedTeam === team.teamName ? null : team.teamName;
+                renderAll();
+            });
+            wrap.appendChild(row);
+
+            if (expandedTeam === team.teamName) wrap.appendChild(buildDetails(team));
+            return wrap;
+        }
+
+        // Expanded row: the team's three participants and their channels, if provided.
+        function buildDetails(team) {
+            const panel = el('div', 'lb-details');
+            panel.appendChild(el('div', 'lb-details-kicker', 'PARTICIPANTS'));
+
+            const grid = el('div', 'roster-grid');
+            (team.members || []).forEach(member => {
+                const name = member.displayName || '';
+                const linked = isSafeUrl(member.streamUrl);
+                // Only a real channel makes the card a link — otherwise it stays inert, with no
+                // hover and no arrow promising something to click.
+                const card = document.createElement(linked ? 'a' : 'div');
+                card.className = 'roster-card';
+
+                if (linked) {
+                    card.setAttribute('href', member.streamUrl);
+                    card.setAttribute('target', '_blank');
+                    card.setAttribute('rel', 'noopener');
+                    card.appendChild(arrowIcon());
+                }
+                card.appendChild(el('span', 'roster-name', name));
+
+                if (linked) {
+                    const channel = el('span', 'roster-link');
+                    channel.appendChild(twitchIcon());
+                    channel.appendChild(el('span', null, member.streamUrl.replace(/^https?:\/\/(www\.)?/i, '')));
+                    card.appendChild(channel);
+                } else {
+                    card.appendChild(el('span', 'roster-none', 'NO CHANNEL PROVIDED'));
+                }
+                grid.appendChild(card);
+            });
+            panel.appendChild(grid);
+            return panel;
+        }
+
+        // Expand a team from a podium card and bring its row into view.
+        function openTeam(teamName) {
+            expandedTeam = teamName;
+            renderAll();
+            const rows = document.querySelectorAll('#lb-body .lb-row');
+            for (const row of rows) {
+                const label = row.querySelector('.lb-team-name');
+                if (label && label.textContent === teamName) {
+                    row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                    break;
+                }
+            }
+        }
+
+        function matchesQuery(team) {
+            if (!query) return true;
+            const needle = query.toLowerCase();
+            if ((team.teamName || '').toLowerCase().includes(needle)) return true;
+            return (team.members || []).some(m => (m.displayName || '').toLowerCase().includes(needle));
+        }
+
+        // ── full render (on each poll) ──
+        function renderAll() {
+            if (!lastData) return;
+            const data = lastData;
+            const teams = Array.isArray(data.teams) ? data.teams.slice() : [];
+            teams.sort((a, b) => a.position - b.position);
+
+            const isUpcoming = data.state === 'Upcoming';
+            const isLive = data.state === 'Live';
+            const isFinished = data.state === 'Finished';
+
+            // header
+            const dot = document.getElementById('status-dot');
+            const headerState = document.getElementById('header-state');
+            dot.className = 'status-dot' + (isLive ? ' live' : isFinished ? ' finished' : '');
+            headerState.className = 'header-state' + (isLive ? ' live' : isFinished ? ' finished' : '');
+            headerState.textContent = isUpcoming ? 'STARTS SOON' : isLive ? 'LIVE' : 'FINAL RESULTS';
+
+            // hero tagline + stat strip
+            const teamCount = teams.length;
+            const playerCount = teams.reduce((sum, t) => sum + (t.members ? t.members.length : 0), 0);
+            const perTeam = teamCount > 0 ? Math.round(playerCount / teamCount) : 0;
+            const start = parseUtc(data.startTime);
+            const end = parseUtc(data.endTime);
+            const hours = start && end ? Math.round((end.getTime() - start.getTime()) / 3600000) : null;
+
+            document.getElementById('stat-teams').textContent = teamCount;
+            document.getElementById('stat-players').textContent = playerCount;
+            document.getElementById('stat-players-label').textContent =
+                perTeam > 0 ? 'PLAYERS · ' + perTeam + ' PER TEAM' : 'PLAYERS';
+            document.getElementById('stat-duration').textContent = hours ? hours + 'H' : '—';
+            // Before any roster is published, counts of zero would read as "nobody entered".
+            document.getElementById('hero-tagline').textContent = teamCount === 0
+                ? 'SAND EXTRACTION TOURNAMENT · ONE $10,000 WINNER'
+                : teamCount + ' TEAMS. ' + playerCount + ' PLAYERS. ' + (hours ? hours + ' HOURS. ' : '') + 'ONE $10,000 WINNER.';
+
+            // hero state block
+            const block = document.getElementById('hero-state-block');
+            if (isFinished) {
+                block.textContent = '';
+                block.appendChild(buildChampion(teams[0]));
+                document.getElementById('header-timer').textContent = '';
+            } else {
+                renderCountdown(); // (re)builds countdown structure
+            }
+
+            // podium
+            const podium = document.getElementById('podium');
+            const podiumGrid = document.getElementById('podium-grid');
+            if (isUpcoming || teams.length === 0) {
+                podium.classList.add('hidden');
+            } else {
+                podium.classList.remove('hidden');
+                document.getElementById('podium-title').textContent = isFinished ? 'FINAL PODIUM' : 'CURRENT STANDINGS';
+                document.getElementById('podium-note').textContent = isFinished ? 'VERIFIED RESULTS' : 'RECALCULATED AFTER EVERY EXTRACTION';
+                podiumGrid.textContent = '';
+                teams.slice(0, 3).forEach(t => podiumGrid.appendChild(buildPodiumCard(t)));
+            }
+
+            // leaderboard
+            document.getElementById('lb-title').textContent =
+                isUpcoming ? 'REGISTERED TEAMS' : isFinished ? 'FINAL LEADERBOARD' : 'LIVE LEADERBOARD';
+            document.getElementById('hero-cta').textContent =
+                isUpcoming ? 'VIEW REGISTERED TEAMS' : isFinished ? 'VIEW FINAL RESULTS' : 'VIEW LIVE LEADERBOARD';
+            const lb = document.getElementById('lb');
+            lb.classList.toggle('roster', isUpcoming);
+
+            const visible = teams.filter(matchesQuery);
+            const body = document.getElementById('lb-body');
+            body.textContent = '';
+            if (teams.length === 0) {
+                body.appendChild(el('div', 'lb-empty', 'No teams yet'));
+            } else if (visible.length === 0) {
+                body.appendChild(el('div', 'lb-empty', 'No team or player matches “' + query + '”'));
+            } else {
+                visible.forEach(t => body.appendChild(buildRow(t, isUpcoming)));
+            }
+
+            // footer status
+            const status = document.getElementById('footer-status');
+            if (hasError) {
+                status.className = 'footer-status error';
+                status.textContent = 'Live connection lost — showing the latest confirmed data';
+            } else {
+                status.className = 'footer-status';
+                status.textContent = 'Scores update after team extractions · Last server update ' + new Date().toLocaleTimeString();
+            }
+        }
+
+        // Flag teams whose score moved since the previous poll, so their row sweeps once.
+        function markUpdatedTeams(teams) {
+            const next = {};
+            (teams || []).forEach(t => {
+                next[t.teamName] = t.score;
+                if (scoreByTeam[t.teamName] !== undefined && scoreByTeam[t.teamName] !== t.score) {
+                    flashUntil[t.teamName] = Date.now() + 1400;
+                }
+            });
+            scoreByTeam = next;
+        }
+
+        // ── data fetch ──
+        async function poll() {
+            try {
+                const response = await fetch(LEADERBOARD_URL, { cache: 'no-store' });
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                const data = await response.json();
+                markUpdatedTeams(data.teams);
+                lastData = data;
+                hasError = false;
+            } catch (error) {
+                hasError = true;
+                // Keep last good render; only note the error.
+                if (!lastData) {
+                    const status = document.getElementById('footer-status');
+                    status.className = 'footer-status error';
+                    status.textContent = 'Unable to load leaderboard';
+                    return;
+                }
+            }
+            renderAll();
+        }
+
+        // ── ambient: reveal structural blocks as they scroll in, once each ──
+        (function revealOnScroll() {
+            const targets = document.querySelectorAll('.reveal');
+            if (reducedMotion.matches || !('IntersectionObserver' in window)) {
+                targets.forEach(node => node.classList.add('in'));
+                return;
+            }
+            const observer = new IntersectionObserver((entries, self) => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    entry.target.classList.add('in');
+                    self.unobserve(entry.target);   // one-shot: never re-animate on scroll back
+                });
+            }, { rootMargin: '0px 0px -12% 0px', threshold: .08 });
+            targets.forEach(node => observer.observe(node));
+        })();
+
+        document.getElementById('lb-search').addEventListener('input', event => {
+            query = event.target.value.trim();
+            renderAll();
+        });
+
+        poll();
+        setInterval(poll, POLL_INTERVAL_MS);
+        setInterval(renderCountdown, 1000); // countdown ticks every second
+    </script>
+</body>
+</html>

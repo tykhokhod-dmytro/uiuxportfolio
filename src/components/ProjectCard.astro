@@ -1,0 +1,76 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Icon from './Icon.astro';
+import { hasPage, isExternal, opensViewer, projectHref, type Project } from '../lib/site';
+
+interface Props {
+    project: Project;
+    eager?: boolean;
+}
+
+const { project, eager = false } = Astro.props;
+const { title, cover, coverAlt, tags, link, linkLabel, badge: badgeOverride, gallery, video } = project.data;
+const viewer = opensViewer(project);
+const href = projectHref(project);
+const external = !viewer && !hasPage(project) && isExternal(href);
+// Small note in the corner: "Case study" for own pages, otherwise where the link goes.
+const badge = badgeOverride ?? (hasPage(project) ? 'Case study' : linkLabel);
+
+// What the viewer shows: the video, or every picture at a size that stays sharp full screen.
+const viewerItems = viewer
+    ? video
+        ? [{ type: 'video', youtube: video, title }]
+        : await Promise.all(
+              (gallery ?? []).map(async (item) => ({
+                  type: 'image',
+                  src: (await getImage({ src: item.src, width: Math.min(item.src.width, 1920), format: 'webp' })).src,
+                  alt: item.alt,
+                  caption: item.alt,
+              })),
+          )
+    : [];
+
+const Tag = viewer ? 'button' : 'a';
+const attrs = viewer
+    ? {
+          type: 'button' as const,
+          'data-viewer': JSON.stringify(viewerItems),
+          'data-source-href': link,
+          'data-source-label': linkLabel,
+          'aria-label': `${title}: ${video ? 'play video' : 'open gallery'}`,
+      }
+    : { href, target: external ? '_blank' : undefined, rel: external ? 'noopener noreferrer' : undefined };
+---
+
+<Tag class="card" {...attrs}>
+    <div class="card-media">
+        <Image
+            src={cover}
+            alt={coverAlt}
+            widths={[480, 720, 960]}
+            sizes="(max-width: 700px) 100vw, (max-width: 1023px) 50vw, 33vw"
+            loading={eager ? 'eager' : 'lazy'}
+        />
+        {
+            video && (
+                <span class="card-play" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="26" height="26">
+                        <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />
+                    </svg>
+                </span>
+            )
+        }
+        {
+            badge && (
+                <span class:list={['card-badge', { 'card-badge-case': hasPage(project) }]}>
+                    {badge}
+                    {external && <Icon name="external" size={13} />}
+                </span>
+            )
+        }
+    </div>
+    <div class="card-body">
+        <h3 class="card-title">{title}</h3>
+        {tags.length > 0 && <p class="card-tags">{tags.join(' · ')}</p>}
+    </div>
+</Tag>

@@ -1,0 +1,86 @@
+---
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import { PROFILE, url } from '../lib/site';
+import defaultShare from '../assets/projects/sand/cover.webp';
+
+interface Props {
+    title: string;
+    description: string;
+    image?: ImageMetadata;
+}
+
+const { title, description, image = defaultShare } = Astro.props;
+const share = await getImage({ src: image, width: 1200, format: 'jpg' });
+const shareUrl = new URL(share.src, Astro.site).href;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#4659d7" />
+        <title>{title}</title>
+        <meta name="description" content={description} />
+        <link rel="canonical" href={canonical} />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={canonical} />
+        <meta property="og:image" content={shareUrl} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <link rel="icon" type="image/png" href={url('assets/images/img_Profile.png')} />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+        />
+    </head>
+    <body>
+        <slot />
+
+        <footer class="site-footer">
+            <div class="site-footer-inner">
+                <div>
+                    <p class="site-footer-title">Get in touch</p>
+                    <p class="site-footer-text">Telegram is the fastest way to reach me.</p>
+                </div>
+                <div class="site-footer-links">
+                    <a class="btn btn-solid" href={PROFILE.telegram} target="_blank" rel="noopener noreferrer">
+                        <Icon name="telegram" /> Telegram
+                    </a>
+                    <a class="btn" href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer">
+                        <Icon name="linkedin" /> LinkedIn
+                    </a>
+                    <a class="btn" href={PROFILE.cv} target="_blank" rel="noopener noreferrer">
+                        <Icon name="cv" /> CV
+                    </a>
+                </div>
+            </div>
+        </footer>
+
+        <button class="to-top" type="button" aria-label="Back to top" title="Back to top" tabindex="-1">
+            <Icon name="arrow-up" size={20} />
+        </button>
+
+        <script>
+            const toTop = document.querySelector<HTMLButtonElement>('.to-top')!;
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+            toTop.addEventListener('click', () => {
+                window.scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+            });
+            const update = () => {
+                const visible = window.scrollY > 480;
+                toTop.classList.toggle('is-visible', visible);
+                toTop.tabIndex = visible ? 0 : -1;
+            };
+            window.addEventListener('scroll', update, { passive: true });
+            update();
+        </script>
+    </body>
+</html>

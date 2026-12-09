@@ -1,0 +1,23 @@
+{
+  "name": "uiuxportfolio",
+  "private": true,
+  "type": "module",
+  "description": "Designers portfolio",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "capture": "node tools/capture.mjs"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^8.1.6",
+    "astro": "^7.4.14",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "puppeteer-core": "^26.1.0",
+    "simple-icons": "^16.40.0",
+    "typescript": "^6.0.3"
+  }
+}

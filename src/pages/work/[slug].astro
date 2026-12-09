@@ -1,0 +1,110 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import TopBar from '../../components/TopBar.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { TABS, getProjects, hasPage, isExternal, url, type Project } from '../../lib/site';
+
+export async function getStaticPaths() {
+    const withPages = (await getProjects()).filter(hasPage);
+    return withPages.map((project, i) => ({
+        params: { slug: project.id },
+        // The next project, wrapping around, so every page ends with somewhere to go.
+        props: { project, next: withPages.length > 1 ? withPages[(i + 1) % withPages.length] : undefined },
+    }));
+}
+
+interface Props {
+    project: Project;
+    next?: Project;
+}
+
+const { project, next } = Astro.props;
+const { title, summary, cover, coverAlt, hero, meta, link, linkLabel, format } = project.data;
+const showcase = format === 'showcase';
+const heroImage = hero ?? cover;
+const { Content } = await render(project);
+const homeTab = TABS.find((t) => t.id === project.data.tabs[0])!;
+
+const facts = [
+    ['Role', meta.role],
+    ['Client', meta.client],
+    ['Year', meta.year],
+    ['Timeline', meta.timeline],
+    ['Platform', meta.platform],
+    ['Team', meta.team],
+    ['Tools', meta.tools],
+].filter(([, value]) => value);
+---
+
+<Base title={`${title} · Dmytro Tykhokhod`} description={summary} image={heroImage}>
+    <TopBar backHref={url(homeTab.path)} backLabel={`Back to ${homeTab.label}`} />
+
+    <div class="case">
+        <!-- Same grid as the body: facts in the left third, the story in the right two thirds. -->
+        <header class="case-head">
+            <h1 class="case-title">{title}</h1>
+            <div class="case-intro">
+                <div class="case-aside">
+                    {
+                        facts.length > 0 && (
+                            <dl class="case-facts">
+                                {facts.map(([label, value]) => (
+                                    <div>
+                                        <dt>{label}</dt>
+                                        <dd>{value}</dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        )
+                    }
+                    {
+                        link && (
+                            <a
+                                class="btn btn-solid case-link"
+                                href={isExternal(link) ? link : url(link)}
+                                target={isExternal(link) ? '_blank' : undefined}
+                                rel={isExternal(link) ? 'noopener noreferrer' : undefined}
+                            >
+                                {linkLabel ?? 'Open project'} <Icon name="external" size={16} />
+                            </a>
+                        )
+                    }
+                </div>
+                <p class="case-summary">{summary}</p>
+            </div>
+        </header>
+
+        {
+            !showcase && (
+                <figure class="case-cover">
+                    <Image src={heroImage} alt={coverAlt} widths={[800, 1280, 1920]} sizes="(max-width: 1320px) 100vw, 1280px" loading="eager" />
+                </figure>
+            )
+        }
+
+        <div class="case-layout">
+            <article class:list={['prose', { 'prose-plain': showcase }]}>
+                <Content />
+            </article>
+        </div>
+
+        {
+            next && (
+                <section class="case-next">
+                    <p class="case-next-label">
+                        Next project <Icon name="arrow-right" size={16} />
+                    </p>
+                    <div class="case-next-card">
+                        <ProjectCard project={next} />
+                    </div>
+                </section>
+            )
+        }
+    </div>
+
+    <Lightbox />
+</Base>

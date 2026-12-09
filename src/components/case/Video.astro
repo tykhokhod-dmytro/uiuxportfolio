@@ -1,0 +1,76 @@
+---
+// A silent looping clip: UI motion, an interaction, a screen flow.
+// `src` is an imported .mp4 URL; `poster` an imported image shown until the clip plays.
+// Nothing is downloaded until the clip comes near the screen, and it only plays while visible.
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+    src: string;
+    poster?: ImageMetadata;
+    caption?: string;
+    size?: 'text' | 'wide' | 'page' | 'full';
+    label: string;
+}
+
+const { src, poster, caption, size = 'wide', label } = Astro.props;
+const posterSrc = poster ? (await getImage({ src: poster, width: Math.min(poster.width, 1600), format: 'webp' })).src : undefined;
+---
+
+<figure class:list={['fig', `fig-${size}`, 'fig-frame']}>
+    <video class="clip" data-src={src} poster={posterSrc} muted loop playsinline preload="none" aria-label={label}></video>
+    {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<script>
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const clips = [...document.querySelectorAll<HTMLVideoElement>('video.clip:not([data-bound])')];
+
+    function load(video: HTMLVideoElement) {
+        if (video.src || !video.dataset.src) return;
+        video.src = video.dataset.src;
+    }
+
+    clips.forEach((video) => {
+        video.dataset.bound = '';
+        // With reduced motion the clip waits for the user: controls, no autoplay.
+        if (reduceMotion) {
+            video.controls = true;
+            video.preload = 'metadata';
+            load(video);
+        }
+    });
+
+    if (!reduceMotion) {
+        if ('IntersectionObserver' in window) {
+            // Start fetching a screen ahead, so the clip is ready when it scrolls in.
+            const prefetch = new IntersectionObserver(
+                (entries) => entries.forEach((e) => e.isIntersecting && load(e.target as HTMLVideoElement)),
+                { rootMargin: '100% 0px' },
+            );
+            // Play only while on screen.
+            const playback = new IntersectionObserver(
+                (entries) =>
+                    entries.forEach((e) => {
+                        const video = e.target as HTMLVideoElement;
+                        if (e.isIntersecting) {
+                            load(video);
+                            video.play().catch(() => {});
+                        } else {
+                            video.pause();
+                        }
+                    }),
+                { threshold: 0.25 },
+            );
+            clips.forEach((video) => {
+                prefetch.observe(video);
+                playback.observe(video);
+            });
+        } else {
+            clips.forEach((video) => {
+                load(video);
+                video.autoplay = true;
+            });
+        }
+    }
+</script>

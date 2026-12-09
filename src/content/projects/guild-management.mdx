@@ -1,0 +1,69 @@
+---
+title: Corepunk Guild Management
+summary: "The guild window for Corepunk, an MMORPG with a seamless open world: overview, members, quests and ranks in one place. An unofficial concept."
+tabs: [game]
+order: 30
+format: showcase
+cover: ../../assets/projects/guild-management/cover.webp
+coverAlt: MMORPG Guild Management title card with the guild emblem
+tags: [Game UI, MMORPG concept]
+meta:
+  role: UI/UX design
+  client: Corepunk, unofficial concept
+  year: "2023"
+  platform: PC
+---
+
+import Figure from '../../components/case/Figure.astro';
+import Video from '../../components/case/Video.astro';
+
+import overview from '../../assets/projects/guild-management/overview.mp4';
+import overviewPoster from '../../assets/projects/guild-management/overview-poster.webp';
+import emblem from '../../assets/projects/guild-management/emblem.mp4';
+import emblemPoster from '../../assets/projects/guild-management/emblem-poster.webp';
+import membersShot from '../../assets/projects/guild-management/members.webp';
+import members from '../../assets/projects/guild-management/members.mp4';
+import membersPoster from '../../assets/projects/guild-management/members-poster.webp';
+import quests from '../../assets/projects/guild-management/quests.mp4';
+import questsPoster from '../../assets/projects/guild-management/quests-poster.webp';
+import ranks from '../../assets/projects/guild-management/ranks.webp';
+
+## The task
+
+Design the guild management window for Corepunk. It had to cover:
+
+- guild name and emblem, both editable
+- guild leader, experience and description
+- guild quests
+- number of players, invitations and join requests
+- a way to leave the guild
+
+## Overview
+
+The guild's front page: welcome message, statistics and achievements. The leader renames the guild and changes its emblem right here.
+
+<Video src={overview} poster={overviewPoster} size="page" label="Guild overview screen" />
+
+<Video src={emblem} poster={emblemPoster} size="page" label="Editing the guild emblem" caption="Changing the emblem: symbol, background shape and colours." />
+
+## Members
+
+One table for the whole guild, with search, filters and sorting by rank, investment and location. New players come in through invitations and join requests.
+
+<Figure src={membersShot} alt="Guild members table with search, filters and an Invite button" size="page" />
+
+<Video src={members} poster={membersPoster} size="page" label="Managing members, invitations and join requests" caption="Member actions, sending an invitation and handling join requests." />
+
+## Quests
+
+Guild quests in two lists: the ones the guild has taken, with rewards to claim, and new ones to accept.
+
+<Video src={quests} poster={questsPoster} size="page" label="Claiming quest rewards and accepting new quests" />
+
+## Ranks
+
+Each rank has its own permissions: managing members, guild chat and the arena.
+
+<Figure src={ranks} alt="Ranks screen with officer permissions for member management, communications and arena" size="page" />
+
+Game content in these screens comes from corepunk.com. All rights belong to its creators.

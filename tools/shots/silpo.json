@@ -1,0 +1,10 @@
+[
+  {
+    "url": "http://localhost:4321/uiuxportfolio/gamification/silpo-mcp/index.html",
+    "out": "src/assets/projects/silpo/mobile.webp",
+    "width": 390,
+    "height": 844,
+    "scale": 3,
+    "wait": 1500
+  }
+]
