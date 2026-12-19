@@ -103,6 +103,7 @@ import Icon from './Icon.astro';
     }
 
     function captionFor(img: HTMLImageElement) {
+        if (img.dataset.caption) return img.dataset.caption;
         const own = img.closest('.gallery-item')?.querySelector('.gallery-caption')?.textContent;
         return own ?? img.closest('figure')?.querySelector(':scope > figcaption')?.textContent ?? '';
     }

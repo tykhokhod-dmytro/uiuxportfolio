@@ -1,0 +1,40 @@
+---
+title: DeFight Club
+summary: "The landing page for DeFight Club, a sci-fi MMORPG set in the crypto world: characters, skill trees, gear, combat modes and play-to-earn, all on one page."
+tabs: [web]
+order: 15
+format: showcase
+cover: ../../assets/projects/defight/cover.webp
+coverAlt: DeFight landing page hero with "Join the fight" and a shiba warrior in space
+tags: [Landing page, Web3, Game]
+meta:
+  role: UI/UX design
+  client: DeFight Club
+  year: "2024"
+  platform: Web
+---
+
+import Stack from '../../components/case/Stack.astro';
+
+import hero from '../../assets/projects/defight/hero.webp';
+import about from '../../assets/projects/defight/about.webp';
+import sides from '../../assets/projects/defight/sides.webp';
+import features from '../../assets/projects/defight/features.webp';
+import combat from '../../assets/projects/defight/combat.webp';
+import earn from '../../assets/projects/defight/earn.webp';
+
+## The page
+
+It opens with the call to play, explains the world and asks the player to pick a side. Then it shows who they can play as, how they grow and what they fight, and ends with how they earn. Click any section to see it large.
+
+<Stack
+    title="DeFight Club"
+    sections={[
+        { src: hero, alt: 'Hero: "Join the fight", community links and a Play free button' },
+        { src: about, alt: 'About: an MMORPG adventure in the cryptosphere' },
+        { src: sides, alt: 'Choose your side: bulls or bears' },
+        { src: features, alt: 'Characters by rarity, the skill tree and equipment' },
+        { src: combat, alt: 'Combat modes: group battles and dungeons' },
+        { src: earn, alt: 'Play to earn: NFT farming, the token and the marketplace, then the footer' },
+    ]}
+/>

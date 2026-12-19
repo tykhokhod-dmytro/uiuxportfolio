@@ -1243,3 +1243,20 @@ button.card {
 .lightbox-btn[hidden] {
     display: none;
 }
+
+/* ── a long page shown section by section (Stack) ────── */
+
+.stack-frame {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: #15161d;
+    box-shadow: var(--shadow-md);
+}
+
+/* Sections sit flush, one under another, as on the real page. */
+.stack-frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
