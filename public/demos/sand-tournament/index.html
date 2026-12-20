@@ -7,6 +7,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        // Embedded in a case study with data-intro-on-view: hold the opening animations until the
+        // host page scrolls the frame into view (the host removes this class).
+        try { if (window.frameElement && window.frameElement.hasAttribute('data-intro-on-view')) document.documentElement.classList.add('intro-wait'); } catch (e) {}
+    </script>
     <style>
         :root {
             /* Surfaces are pre-darkened by ~9/255: the grain overlay is grey noise sitting on top
@@ -213,7 +218,7 @@
             animation: railMark 1s .1s cubic-bezier(.7,0,.2,1) both;
         }
         /* The current top three, live, so the first screen already answers "who is winning". */
-        .rail-leaders { width: 100%; }
+        .rail-leaders { width: 100%; animation: heroFade .7s .55s ease both; }
         .rail-label {
             display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 8px;
             font-family: var(--body); font-size: 17px; font-weight: 600; color: var(--muted);
@@ -232,6 +237,7 @@
         /* Stat strip: the numbers of the event and the way to watch it, across the foot of the hero.
            The Twitch cell sits under the rail, at the rail's width. */
         .stat-strip {
+            animation: heroFade .7s .7s ease both;
             grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) var(--rail);
             border-top: 1px solid rgba(240,238,232,.1); border-bottom: 1px solid rgba(240,238,232,.1); background: var(--panel-dark);
         }
@@ -572,6 +578,10 @@
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation: none !important; transition: none !important; }
         }
+
+        /* Opening animations on hold while embedded and not yet in view (see the script in head). */
+        .intro-wait .hero-video, .intro-wait .hero-copy, .intro-wait .rail-mark, .intro-wait .frame-mark,
+        .intro-wait .rail-leaders, .intro-wait .stat-strip { animation-play-state: paused; }
     </style>
 </head>
 <body>

@@ -33,7 +33,7 @@ const sizeClass = size === 'page' ? 'fig-page' : 'fig-wide';
                 <span class="embed-title">{title}</span>
                 <a href={href} target="_blank" rel="noopener">{openLabel} <Icon name="external" size={14} /></a>
             </div>
-            <iframe src={href} title={title} style={frameStyle}></iframe>
+            <iframe src={href} title={title} style={frameStyle} data-intro-on-view></iframe>
         </figure>
         {caption && <p class="embed-caption">{caption}</p>}
     </div>
@@ -55,6 +55,23 @@ const sizeClass = size === 'page' ? 'fig-page' : 'fig-wide';
     // Nothing hijacks the page scroll: wheel over the frame is passed up to the page, and in-site jumps
     // (anchor links) move the page to match.
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+    // The embedded site holds its opening animations (data-intro-on-view) until the frame is half on
+    // screen, so they play when they can be seen rather than while the page above is being read.
+    document.querySelectorAll<HTMLIFrameElement>('iframe[data-intro-on-view]').forEach((frame) => {
+        let seen = false;
+        const release = () => {
+            try { frame.contentDocument?.documentElement.classList.remove('intro-wait'); } catch { /* cross-origin */ }
+        };
+        frame.addEventListener('load', () => { if (seen) release(); });
+        const observer = new IntersectionObserver(([entry]) => {
+            if (!entry.isIntersecting) return;
+            seen = true;
+            release();
+            observer.disconnect();
+        }, { threshold: 0.5 });
+        observer.observe(frame);
+    });
 
     document.querySelectorAll<HTMLElement>('[data-embed-handoff]').forEach((wrap) => {
         if (!fine.matches) return;
