@@ -2,7 +2,8 @@
 // A live page inside the case study, with a link to open it on its own.
 // Give `height` (e.g. "86vh") for a page meant to be scrolled inside the frame; otherwise `ratio` is used.
 // `handoff` (same-origin pages only): no second scrollbar. Once the frame is fully on screen it sticks,
-// and the page's own scroll moves the site inside it; at the site's end the page carries on. On touch
+// and the page's own scroll moves the site inside it (the top bar steps aside meanwhile); at the
+// site's end the page carries on. On touch
 // screens the frame keeps its own scroll at `height`.
 import Icon from '../Icon.astro';
 import { isExternal, url } from '../../lib/site';
@@ -81,10 +82,21 @@ const sizeClass = size === 'page' ? 'fig-page' : 'fig-wide';
             sync();
         }
 
+        // While the frame is in play the page's top bar slides away, so the site gets the full height.
+        // It goes as soon as the frame reaches the bar and comes back once the frame has left it.
+        function setFocus(box: DOMRect) {
+            const bar = document.querySelector<HTMLElement>('.topbar');
+            const barBottom = bar ? bar.offsetHeight : 0;
+            const inPlay = box.top < barBottom + 16 && box.bottom > barBottom;
+            document.documentElement.classList.toggle('embed-focus', inPlay);
+        }
+
         function sync() {
             frameQueued = 0;
+            const box = wrap.getBoundingClientRect();
+            setFocus(box);
             if (!win) return;
-            const y = Math.min(range, Math.max(0, stickyTop() - wrap.getBoundingClientRect().top));
+            const y = Math.min(range, Math.max(0, stickyTop() - box.top));
             if (Math.abs(y - win.scrollY) > 0.5) {
                 ownScrollAt = performance.now();
                 win.scrollTo(0, y);

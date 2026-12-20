@@ -1,5 +1,4 @@
 [
-  {"url": "http://localhost:4321/uiuxportfolio/demos/sand-tournament/index.html", "out": "src/assets/projects/sand-tournament/cover.webp", "width": 1440, "height": 1043, "scale": 1.2806, "reducedMotion": true, "wait": 1500},
   {"url": "http://localhost:4321/uiuxportfolio/demos/sand-tournament/index.html", "out": "src/assets/projects/sand-tournament/standings.webp", "width": 1440, "height": 900, "selector": "#podium", "reducedMotion": true},
   {"url": "http://localhost:4321/uiuxportfolio/demos/sand-tournament/index.html", "out": "src/assets/projects/sand-tournament/leaderboard-expanded.webp", "width": 1440, "height": 1000, "scrollTo": "#leaderboard", "scrollOffset": 56, "click": ["#lb-body .lb-row"], "reducedMotion": true},
   {"url": "http://localhost:4321/uiuxportfolio/demos/sand-tournament/index.html", "out": "src/assets/projects/sand-tournament/scoring.webp", "width": 1440, "height": 900, "selector": "#scoring", "reducedMotion": true},

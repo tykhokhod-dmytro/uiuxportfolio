@@ -447,6 +447,12 @@ a {
     border-bottom: 1px solid var(--border);
     background: rgba(243, 245, 249, 0.84);
     backdrop-filter: blur(14px) saturate(1.4);
+    transition: transform 0.3s ease;
+}
+
+/* A scroll-handoff embed is in play: the bar steps aside (see Embed.astro). */
+.embed-focus .topbar {
+    transform: translateY(-100%);
 }
 
 .topbar-inner {
@@ -998,14 +1004,15 @@ html:has(.lightbox[open]) {
     background: #0c0b0a;
 }
 
-/* Scroll handoff: the frame sticks under the top bar while the page scroll drives the site in it. */
+/* Scroll handoff: the frame sticks near the top (the top bar steps aside) while the page scroll
+   drives the site in it. */
 .embed-handoff {
     position: relative;
 }
 
 .embed-sticky {
     position: sticky;
-    top: 89px;
+    top: 16px;
 }
 
 .embed-caption {
