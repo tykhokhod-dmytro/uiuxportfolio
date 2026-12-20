@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<!-- Silpo card cover: the three mission cards from the prototype in a tilted cascade, with the
+     trophy and the bonus coupon, on a flat ground. No phone, no added text.
+     Cards: tools/covers/silpo-card-*.png (element captures of the prototype at 390px, 3x).
+     Render with tools/covers/silpo.json (922x668 at 2x = the card's 1844x1336). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+    * { margin: 0; box-sizing: border-box; }
+    html, body { width: 922px; height: 668px; overflow: hidden; background: var(--bg, #2E5E4E); }
+    .stage { position: relative; width: 100%; height: 100%; }
+    .cards { position: absolute; left: 40px; top: 70px; transform: rotate(-9deg); }
+    .card {
+        position: absolute; width: 500px; border-radius: 6.4% / 16.7%;
+        box-shadow: 0 30px 60px rgba(70, 30, 0, .28), 0 6px 14px rgba(70, 30, 0, .14);
+    }
+    .c1 { left: 0; top: 40px; }
+    .c2 { left: 70px; top: 230px; }
+    .c3 { left: 140px; top: 420px; }
+    .float { position: absolute; filter: drop-shadow(0 20px 26px rgba(70, 30, 0, .3)); }
+    .trophy { right: 34px; top: 54px; width: 300px; transform: rotate(7deg); }
+    .coupon { right: 26px; bottom: 26px; width: 210px; transform: rotate(-9deg); }
+</style>
+</head>
+<body>
+<div class="stage">
+    <img class="float trophy" src="../../public/gamification/silpo-mcp/winner-trophy-v1.webp" alt="">
+    <div class="cards">
+        <img class="card c1" src="silpo-card-cooklist.png" alt="">
+        <img class="card c2" src="silpo-card-restock.png" alt="">
+        <img class="card c3" src="silpo-card-gather.png" alt="">
+    </div>
+    <img class="float coupon" src="../../public/gamification/silpo-mcp/bonus-coupon-v1.webp" alt="">
+</div>
+</body>
+</html>
