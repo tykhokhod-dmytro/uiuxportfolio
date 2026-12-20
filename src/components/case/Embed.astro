@@ -56,21 +56,24 @@ const sizeClass = size === 'page' ? 'fig-page' : 'fig-wide';
     // (anchor links) move the page to match.
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
 
-    // The embedded site holds its opening animations (data-intro-on-view) until the frame is half on
-    // screen, so they play when they can be seen rather than while the page above is being read.
+    // The embedded site holds its opening animations (data-intro-on-view) until the frame is nearly all
+    // on screen (its top in the upper quarter of the viewport), so the whole hero is seen as it opens.
     document.querySelectorAll<HTMLIFrameElement>('iframe[data-intro-on-view]').forEach((frame) => {
         let seen = false;
         const release = () => {
             try { frame.contentDocument?.documentElement.classList.remove('intro-wait'); } catch { /* cross-origin */ }
         };
-        frame.addEventListener('load', () => { if (seen) release(); });
-        const observer = new IntersectionObserver(([entry]) => {
-            if (!entry.isIntersecting) return;
+        const check = () => {
+            if (seen) return;
+            const box = frame.getBoundingClientRect();
+            if (box.top > window.innerHeight * 0.25 || box.bottom < 0) return;
             seen = true;
             release();
-            observer.disconnect();
-        }, { threshold: 0.5 });
-        observer.observe(frame);
+            window.removeEventListener('scroll', check);
+        };
+        frame.addEventListener('load', () => { if (seen) release(); else check(); });
+        window.addEventListener('scroll', check, { passive: true });
+        check();
     });
 
     document.querySelectorAll<HTMLElement>('[data-embed-handoff]').forEach((wrap) => {

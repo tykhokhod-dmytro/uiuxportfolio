@@ -1,4 +1,4 @@
-// Silpo card cover: the phone screen from tools/shots/silpo.json on a warm backdrop.
+// Silpo card cover: the phone screen from tools/shots/silpo.json on a flat warm backdrop.
 //   node tools/covers/silpo.mjs .
 import sharp from 'sharp';
 const W = 1844, H = 1336;
@@ -14,9 +14,8 @@ const phone = await sharp(shot).composite([{ input: mask, blend: 'dest-in' }]).p
 const bezel = 14;
 const frame = Buffer.from(`<svg width="${phoneW + bezel * 2}" height="${meta.height + bezel}"><rect width="${phoneW + bezel * 2}" height="${meta.height + bezel + radius * 2}" rx="${radius + bezel}" fill="#1b1b1f"/></svg>`);
 const shadow = await sharp(Buffer.from(`<svg width="${W}" height="${H}"><rect x="${(W - phoneW) / 2}" y="150" width="${phoneW}" height="${meta.height}" rx="80" fill="rgba(90,50,10,.35)"/></svg>`)).blur(40).png().toBuffer();
-const bg = Buffer.from(`<svg width="${W}" height="${H}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf3e6"/><stop offset="1" stop-color="#f5d9b4"/></linearGradient>
-<radialGradient id="r" cx=".5" cy=".35" r=".6"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient></defs>
-<rect width="${W}" height="${H}" fill="url(#g)"/><rect width="${W}" height="${H}" fill="url(#r)"/></svg>`);
+// Flat warm fill, no gradient.
+const bg = Buffer.from(`<svg width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#F8E7CF"/></svg>`);
 const tile = async (file, size, angle) => {
   const m = Buffer.from(`<svg width="${size}" height="${size}"><rect width="${size}" height="${size}" rx="${size * 0.16}"/></svg>`);
   const img = await sharp(`${root}/public/gamification/silpo-mcp/${file}`).resize(size, size).composite([{ input: m, blend: 'dest-in' }]).png().toBuffer();
