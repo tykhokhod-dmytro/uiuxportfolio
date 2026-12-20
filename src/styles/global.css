@@ -27,7 +27,9 @@
 
 html {
     scroll-behavior: smooth;
+    /* clip, not hidden: hidden makes body a scroll container, and position: sticky stops working. */
     overflow-x: hidden;
+    overflow-x: clip;
     -webkit-text-size-adjust: 100%;
 }
 
@@ -36,6 +38,7 @@ body {
     min-height: 100vh;
     margin: 0;
     overflow-x: hidden;
+    overflow-x: clip;
     background:
         radial-gradient(circle at 50% 0, rgba(76, 83, 214, 0.08), transparent 32rem),
         var(--page-bg);
@@ -993,6 +996,24 @@ html:has(.lightbox[open]) {
     width: 100%;
     border: 0;
     background: #0c0b0a;
+}
+
+/* Scroll handoff: the frame sticks under the top bar while the page scroll drives the site in it. */
+.embed-handoff {
+    position: relative;
+}
+
+.embed-sticky {
+    position: sticky;
+    top: 89px;
+}
+
+.embed-caption {
+    max-width: var(--text-col);
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.5;
 }
 
 .embed figcaption {

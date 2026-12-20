@@ -6,7 +6,7 @@
     <title>Twitch Rivals × SAND — Tournament Leaderboard</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
             /* Surfaces are pre-darkened by ~9/255: the grain overlay is grey noise sitting on top
@@ -40,6 +40,7 @@
             --discord: #5865F2;
             --live: #E04A42;
             --danger-border: #6B4A45;
+            --rail: 320px;           /* the hero's brand column, and the header's Steam block above it */
             --mono: 'IBM Plex Mono', monospace;
             --display: 'Bebas Neue', sans-serif;
             --body: 'Barlow Condensed', sans-serif;
@@ -89,13 +90,6 @@
         }
 
 
-        /* Reveal on scroll: a short rise, once, never re-fired. */
-        .reveal { opacity: 0; transform: translateY(16px); }
-        .reveal.in {
-            opacity: 1; transform: none;
-            transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.3,1);
-            transition-delay: var(--reveal-delay, 0ms);
-        }
 
         @keyframes livePulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
         @keyframes rowSweep { 0% { transform: translateX(-100%); opacity: .9; } 100% { transform: translateX(120%); opacity: 0; } }
@@ -105,128 +99,157 @@
 
         /* ── Status header ── */
         .status-header {
-            position: sticky;
-            top: 0;
-            z-index: 20;
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            height: 56px;
-            padding: 0 var(--shell-sm);
-            background: var(--panel-dark);
-            border-bottom: 1px solid var(--border-soft);
+            position: sticky; top: 0; z-index: 20;
+            display: flex; align-items: center; gap: 18px;
+            height: 56px; padding-left: var(--gutter-sm);
+            background: rgba(8,10,12,.84);
+            -webkit-backdrop-filter: blur(14px) saturate(1.2);
+            backdrop-filter: blur(14px) saturate(1.2);
+            border-bottom: 1px solid rgba(240,238,232,.08);
         }
-        .status-header img { height: 26px; width: auto; display: block; }
-        .status-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--dim); }
-        .status-dot.live { background: var(--live); animation: livePulse 1.8s infinite; }
-        .status-dot.finished { background: var(--accent); }
-        .header-title { font-family: var(--display); font-size: 22px; letter-spacing: 2px; color: var(--text); }
+        .brand { display: flex; align-items: center; gap: 12px; color: var(--text); }
+        .brand:hover { color: var(--text); }
+
+        /* Both names in one face: SAND in the page's light, Twitch Rivals in Twitch purple. */
+        .brand-sand, .brand-name { font-family: var(--display); font-size: 27px; line-height: 1; letter-spacing: .02em; padding-top: 3px; }
+        .brand-sand { color: var(--text); }
+        .brand-x { font-family: var(--body); font-size: 18px; font-weight: 500; color: var(--dim); margin-top: -1px; }
+        .brand-name { color: var(--twitch-light); }
         .header-spacer { flex: 1; }
-        .header-state {
-            font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 2px;
-            color: var(--muted); border: 1px solid var(--dash); padding: 5px 10px;
+        .header-live {
+            display: flex; align-items: center; gap: 9px; padding-right: 26px;
+            font-family: var(--body); font-size: 16px; font-weight: 600; color: var(--muted);
         }
-        .header-state.live { color: var(--live); border-color: var(--live); }
-        .header-state.finished { color: var(--accent); border-color: var(--accent); }
-        .header-timer { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--text); }
+        .status-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--dim); }
+        .status-dot.live { background: var(--live); animation: livePulse 1.8s infinite; }
+        .header-state { color: var(--text); }
+        .header-live.offline .header-state { color: var(--down); }
+        .header-timer { font-variant-numeric: tabular-nums; }
+        .header-buy {
+            align-self: stretch; display: flex; align-items: center; justify-content: center; gap: 10px;
+            width: var(--rail); background: var(--accent); color: var(--panel-dark);
+            font-family: var(--display); font-size: 21px; letter-spacing: 2px; padding-top: 2px;
+        }
+        .header-buy:hover { background: var(--accent-hover); color: var(--panel-dark); }
+        .header-buy svg { width: 16px; height: 16px; fill: currentColor; margin-top: -2px; }
 
-        /* ── Hero ── */
+        /* ── Hero ──
+           The trailer cut runs in a frame on the left, the SAND mark stands on a rail at the right,
+           and the message sits in an amber card pinned to the frame's bottom-left corner. */
         .hero {
-            position: relative;
-            overflow: hidden;
+            display: grid; grid-template-columns: minmax(0, 1fr) var(--rail); grid-template-rows: minmax(0, 1fr) auto;
+            height: calc(100svh - 56px); min-height: 640px; max-height: 1080px;
             background: var(--panel-dark);
-            border-bottom: 1px dashed var(--dash);
         }
-        /* Two gradient layers drifting at different speeds and directions; where they cross the
-           colour shifts — that is the shimmer. Only transform/opacity animate, so the GPU moves a
-           ready texture and nothing repaints.
-           Stays under the art and under the scrim (z-index auto): over the art it hazed the key
-           art, and pulled into the open left band it just shimmered behind the copy. */
-        .hero-glow {
-            position: absolute; inset: -15%; pointer-events: none;
+        .hero-frame { position: relative; overflow: hidden; isolation: isolate; background: #000; }
+        .hero-video {
+            position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover;
+            animation: heroImage 1.8s cubic-bezier(.2,.7,.2,1) both;
+        }
+        .hero-frame::after {
+            content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+            /* Dark fade from the bottom-left, where the copy sits; the rest of the frame stays clear. */
             background:
-                radial-gradient(900px 480px at 78% 30%, rgba(98,125,141,.16), transparent 65%),
-                radial-gradient(700px 400px at 20% 90%, rgba(255,185,87,.05), transparent 60%);
-            animation: auraDrift 13s ease-in-out infinite alternate;
+                radial-gradient(120% 105% at 0% 100%, rgba(8,10,12,.9) 0%, rgba(8,10,12,.62) 40%, transparent 72%),
+                linear-gradient(0deg, rgba(8,10,12,.78) 0%, rgba(8,10,12,.3) 26%, transparent 48%);
         }
-        .hero-glow::after {
-            content: ''; position: absolute; inset: 0;
+        .hero-pause {
+            position: absolute; top: 0; right: 0; width: 60px; height: 60px;
+            display: grid; place-items: center; cursor: pointer; color: var(--text);
+            background: rgba(8,10,12,.3); border: none;
+            border-left: 1px solid rgba(240,238,232,.28); border-bottom: 1px solid rgba(240,238,232,.28);
+            -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+        }
+        .hero-pause:hover { color: var(--accent); }
+        .hero-pause svg { width: 16px; height: 16px; fill: currentColor; }
+        .frame-mark { display: none; }
+
+        .hero-copy {
+            position: absolute; left: 0; right: 0; bottom: 0;
+            display: flex; flex-direction: column; align-items: flex-start;
+            padding: 0 var(--gutter-sm) clamp(28px, 4.5vh, 44px);
+            animation: heroFade .8s .3s ease both;
+        }
+        .hero-title {
+            font-family: var(--display); font-weight: 400; font-size: clamp(64px, 7.4vw, 120px);
+            line-height: .82; letter-spacing: .01em; color: var(--text);
+            text-shadow: 0 4px 30px rgba(0,0,0,.4);
+        }
+        .hero-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 28px; margin-top: 16px; }
+        .hero-tagline { font-family: var(--body); font-size: 22px; font-weight: 600; line-height: 1.2; color: var(--text); }
+        /* The prize in amber, with a light sweep passing over it every few seconds. */
+        .hero-prize {
+            font-weight: 700; color: var(--accent);
             background:
-                radial-gradient(620px 380px at 52% 18%, rgba(255,185,87,.075), transparent 70%),
-                radial-gradient(560px 420px at 88% 78%, rgba(141,181,199,.085), transparent 70%);
-            animation: auraShimmer 8.5s ease-in-out infinite alternate;
+                linear-gradient(100deg, transparent 40%, #FFF1D2 50%, transparent 60%) 120% 0 / 250% 100% no-repeat,
+                linear-gradient(var(--accent), var(--accent));
+            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+            animation: prizeShine 4.5s 1.5s ease-in-out infinite;
         }
-        @keyframes auraDrift {
-            from { transform: translate3d(-2%, -1%, 0) scale(1.04); }
-            to   { transform: translate3d(3%, 2%, 0) scale(1.14); }
-        }
-        @keyframes auraShimmer {
-            from { transform: translate3d(4%, 2%, 0) scale(1.1); opacity: .55; }
-            to   { transform: translate3d(-3%, -2%, 0) scale(1); opacity: 1; }
-        }
-        /* Key art. The grunge mask is baked into the asset's alpha, so no clip-path here — and
-           background-size: contain, because cropping would slice those torn edges off.
-           aspect-ratio matches the asset, so the box needs no height of its own. */
-        .hero-art {
-            position: absolute; z-index: 1; top: 50%; right: -3%; width: 76%;
-            aspect-ratio: 2440 / 1434; transform: translateY(-50%);
-            pointer-events: none;
-            background: url("tournament-assets/sand_rivals_art.webp") center / contain no-repeat;
-        }
+        @keyframes prizeShine { 0% { background-position: 120% 0, 0 0; } 35%, 100% { background-position: -20% 0, 0 0; } }
+        .hero-by { font-family: var(--body); font-size: 19px; font-weight: 500; color: var(--muted); }
+        .hero-by b { font-weight: 700; color: var(--text); }
+        .hero-by:hover { color: var(--muted); }
+        .hero-by:hover b { color: var(--accent); }
 
-        /* Scrim: a layer of its own between art and copy, spanning the block's full height.
-           It is not clipped to the art's box and does not follow the art's shape — an overlay
-           bounded by the art would hide the aura inside that rectangle and the edge would show.
-           z-index: the aura paints under the art (auto), scrim over it, copy over everything. */
-        .hero-scrim {
-            position: absolute; z-index: 2; inset: 0; pointer-events: none;
-            background: linear-gradient(90deg, var(--panel-dark) 4%, rgba(8,10,12,.86) 26%, rgba(8,10,12,.4) 46%, transparent 66%);
-        }
-        .hero-shell { position: relative; max-width: var(--content-max); margin-inline: auto; }
-        .hero-inner { position: relative; z-index: 3; padding: 64px 64px 48px; max-width: 760px; }
-        .hero-kicker { font-family: var(--display); font-size: 150px; line-height: .8; letter-spacing: 2px; color: var(--text); text-shadow: 0 4px 40px rgba(0,0,0,.6); }
-        .hero-kicker span { color: var(--accent); }
-        .hero-tagline { font-family: var(--body); font-size: 24px; font-weight: 600; letter-spacing: 1px; color: var(--muted); margin: 22px 0 36px; }
-
-        /* Prize sits under the timer rather than beside it: side by side it only fitted the
-           3-segment countdown, and once DAYS appears before the tournament it wrapped anyway.
-           Stacking makes every state read the same and frees the column width. */
-        .hero-state-block { display: flex; flex-direction: column; align-items: flex-start; gap: 30px; }
-
-        .timer-head { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
-        .timer-label { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: 3px; color: var(--accent); }
-        .timer-head .caret { color: var(--accent); font-size: 11px; }
+        /* Countdown on the video, right side of the copy row. */
+        .hero-head { margin-top: clamp(20px, 3.5vh, 32px); padding-top: clamp(18px, 3vh, 28px); border-top: 1px solid rgba(240,238,232,.18); }
         .timer-segs { display: flex; }
-        /* content-box on purpose: the page is border-box everywhere, which would make this
-           min-width include the 26px padding — so it governed only the first segment (no padding)
-           and left a wider gap after HOURS than after MINUTES. 72px is the natural width of the
-           widest label (MINUTES/SECONDS), so every segment lands on the same column. */
-        .timer-seg { min-width: 72px; box-sizing: content-box; }
-        .timer-seg + .timer-seg { border-left: 1px dashed var(--dash); padding-left: 26px; margin-left: 26px; }
-        .timer-num { font-family: var(--display); font-size: 88px; line-height: .85; color: var(--text); }
-        .timer-unit { font-family: var(--mono); font-size: 10px; letter-spacing: 2px; color: var(--dim); margin-top: 6px; }
+        /* content-box: min-width is the digits' column alone, so every segment lines up whatever
+           the padding of the ones after the first. */
+        .timer-seg { min-width: 96px; box-sizing: content-box; }
+        .timer-seg + .timer-seg { border-left: 1px solid rgba(240,238,232,.2); padding-left: 28px; margin-left: 28px; }
+        .timer-num { font-family: var(--display); font-size: clamp(84px, 9vw, 144px); line-height: .82; color: var(--text); text-shadow: 0 4px 30px rgba(0,0,0,.4); }
+        .timer-unit { font-family: var(--body); font-size: 18px; font-weight: 500; color: var(--muted); margin-top: 8px; }
 
-        .prize { padding-bottom: 0; }
-        .prize-amount { font-family: var(--display); font-size: 58px; line-height: 1; color: var(--accent); }
-        .prize-label { font-family: var(--mono); font-size: 11px; letter-spacing: 2px; color: var(--muted); margin-top: 2px; }
-        .prize-by {
-            display: inline-flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 10px;
-            letter-spacing: 1.5px; color: var(--muted); margin-top: 8px; border: 1px dashed var(--dash); padding: 5px 10px;
+        /* Brand rail */
+        .hero-rail {
+            display: flex; flex-direction: column; align-items: center; min-height: 0;
+            padding: 26px 24px 22px; border-left: 1px solid rgba(240,238,232,.08);
         }
-        .prize-by:hover { border-color: var(--twitch); color: #C79BFF; }
-        .prize-by svg { width: 12px; height: 12px; fill: var(--twitch); flex: none; }
-        .prize-by b { color: var(--twitch-light); }
+        .rail-body { flex: 1; min-height: 0; width: 100%; display: flex; justify-content: center; align-items: center; padding: 8px 0 28px; }
+        .rail-mark {
+            width: 100%; height: 100%; fill: var(--accent);
+            animation: railMark 1s .1s cubic-bezier(.7,0,.2,1) both;
+        }
+        /* The current top three, live, so the first screen already answers "who is winning". */
+        .rail-leaders { width: 100%; }
+        .rail-label {
+            display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 8px;
+            font-family: var(--body); font-size: 17px; font-weight: 600; color: var(--muted);
+        }
+        .rail-label a { font-size: 15px; color: var(--dim); border-bottom: 1px solid rgba(240,238,232,.25); }
+        .rail-label a:hover { color: var(--accent); border-color: var(--accent); }
+        .rail-list { list-style: none; }
+        .rail-list li {
+            display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; align-items: center;
+            padding: 9px 0 8px; border-top: 1px solid rgba(240,238,232,.1);
+        }
+        .rl-rank { font-family: var(--display); font-size: 26px; line-height: 1; }
+        .rl-rank.r1 { color: var(--gold); } .rl-rank.r2 { color: var(--silver); } .rl-rank.r3 { color: var(--bronze); }
+        .rl-name { font-family: var(--body); font-size: 17px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rl-score { font-family: var(--display); font-size: 28px; line-height: 1; color: var(--text); }
+        /* Stat strip: the numbers of the event and the way to watch it, across the foot of the hero.
+           The Twitch cell sits under the rail, at the rail's width. */
+        .stat-strip {
+            grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) var(--rail);
+            border-top: 1px solid rgba(240,238,232,.1); border-bottom: 1px solid rgba(240,238,232,.1); background: var(--panel-dark);
+        }
+        .stat { padding: 16px 28px 15px; border-right: 1px solid rgba(240,238,232,.08); }
+        .stat-num { font-family: var(--display); font-size: 44px; line-height: .9; color: var(--text); }
+        .stat-label { margin-top: 4px; font-family: var(--body); font-size: 16px; font-weight: 500; color: var(--dim); }
+        .stat-link { position: relative; display: block; border-right: none; background: rgba(145,70,255,.1); color: inherit; transition: background .15s ease; }
+        .stat-link:hover { background: rgba(145,70,255,.2); color: inherit; }
+        .stat-link .stat-num { display: flex; align-items: center; gap: 12px; color: var(--twitch-light); }
+        .stat-link .stat-num svg { width: 26px; height: 26px; fill: currentColor; flex: none; margin-top: -4px; }
+        .stat-link .stat-label { color: var(--muted); }
+        .stat-out { position: absolute; right: 18px; top: 16px; width: 22px; height: 22px; fill: none; stroke: var(--twitch-light); stroke-width: 2.4; stroke-linecap: square; transition: transform .15s ease; }
+        .stat-link:hover .stat-out { transform: translate(2px, -2px); }
 
-        /* Winner block (finished) */
-        .winner { animation: fadeInUp .6s ease both; }
-        .winner-kicker { font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: 4px; color: var(--accent); margin-bottom: 8px; }
-        .winner-name { font-family: var(--display); font-size: 92px; line-height: .9; color: var(--accent); text-shadow: 0 0 60px rgba(255,185,87,.25); }
-        .winner-meta { display: flex; gap: 26px; align-items: baseline; margin-top: 14px; flex-wrap: wrap; }
-        .winner-score { font-family: var(--mono); font-size: 34px; font-weight: 700; color: var(--text); }
-        .winner-items { font-family: var(--mono); font-size: 13px; letter-spacing: 1px; color: var(--muted); }
-        .winner-players { font-family: var(--body); font-size: 19px; color: var(--muted); margin-top: 8px; letter-spacing: 1px; }
-        .winner-badges { display: flex; align-items: center; gap: 16px; margin-top: 18px; flex-wrap: wrap; }
-        .winner-badge { font-family: var(--display); font-size: 40px; color: var(--text); background: rgba(255,185,87,.12); border: 1px solid var(--accent); padding: 2px 18px; }
+        @keyframes heroImage { from { transform: scale(1.1); filter: brightness(.4); } to { transform: none; filter: none; } }
+        @keyframes heroFade { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+        @keyframes railMark { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+
 
         /* ── Buttons ── */
         .cta-row { display: flex; gap: 14px; margin-top: 36px; flex-wrap: wrap; }
@@ -243,49 +266,25 @@
         .btn-primary:hover { background: var(--accent-hover); color: var(--panel-dark); }
         .btn-outline { color: var(--text); border: 1px solid var(--dash); padding: 11px 30px 9px; background: none; }
         .btn-outline:hover { border-color: var(--blue-light); color: var(--blue-light); }
-        .btn-twitch { background: var(--twitch); color: #fff; padding: 12px 28px 10px; font-size: 21px; }
-        .btn-twitch:hover { background: var(--twitch-light); color: #fff; }
-        .btn-discord { color: var(--text); border: 1px solid var(--dash); padding: 11px 28px 9px; font-size: 21px; }
-        .btn-discord:hover { border-color: var(--discord); color: #8C95F8; }
-        .btn-discord svg { fill: var(--discord); width: 18px; height: 18px; }
-
-        /* Stat strip */
-        .stat-strip {
-            position: relative; z-index: 3; display: grid; grid-template-columns: repeat(4, 1fr);
-            border-top: 1px dashed var(--dash); background: rgba(8,10,12,.7);
-            padding-inline: var(--shell-flush);
-        }
-        .stat { padding: 16px 40px; border-right: 1px dashed var(--border-line); }
-        .stat:first-child { padding-left: 64px; }
-        .stat:last-child { border-right: none; }
-        .stat-num { font-family: var(--display); font-size: 30px; color: var(--text); }
-        .stat-label { font-family: var(--mono); font-size: 10px; letter-spacing: 2px; color: var(--dim); }
-        /* The Twitch cell is a plain link to the SAND directory — no API involved. */
-        .stat-link { position: relative; display: block; color: inherit; transition: background .15s ease; }
-        .stat-link:hover { background: rgba(145,70,255,.08); color: inherit; }
-        .stat-link .stat-num { display: flex; align-items: center; gap: 10px; color: var(--twitch); }
-        .stat-link .stat-num svg { width: 20px; height: 20px; fill: var(--twitch); flex: none; }
-        .stat-out { position: absolute; right: 16px; top: 14px; width: 24px; height: 24px; fill: none; stroke: var(--twitch); stroke-width: 2.4; stroke-linecap: square; }
 
         /* ── Section shells ── */
-        .section { padding: 52px var(--shell) 20px; }
-        .section-head { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; flex-wrap: wrap; }
-        .section-title { font-family: var(--display); font-size: 44px; letter-spacing: 1px; color: var(--text); line-height: 1; }
-        .section-head .rule { flex: 1; border-top: 1px dashed var(--border-line); min-width: 40px; }
-        .section-note { font-family: var(--mono); font-size: 10px; letter-spacing: 2px; color: var(--dim); }
+        .section { padding: 72px var(--shell) 24px; }
+        .section-head { display: flex; align-items: flex-end; gap: 12px 28px; margin-bottom: 28px; flex-wrap: wrap; }
+        .section-title { font-family: var(--display); font-weight: 400; font-size: clamp(44px, 4.4vw, 64px); letter-spacing: .01em; color: var(--text); line-height: .9; }
+        .section-note { margin-left: auto; font-family: var(--body); font-size: 17px; font-weight: 500; color: var(--dim); }
 
-        /* Anchor button that jumps to the scoring section. */
+        /* A plain link down to the scoring rules. */
         .btn-scoring {
-            display: flex; align-items: center; gap: 8px; font-family: var(--display); font-size: 17px;
-            letter-spacing: 2px; color: var(--text); border: 1px solid var(--dash);
-            padding: 9px 20px 7px; cursor: pointer; background: none; margin-left: 10px;
+            margin-bottom: 4px; padding-bottom: 2px; border-bottom: 1px solid rgba(240,238,232,.3);
+            font-family: var(--body); font-size: 17px; font-weight: 600; color: var(--muted);
         }
-        .btn-scoring:hover { border-color: var(--accent); color: var(--accent); }
-        .btn-scoring .caret { font-size: 13px; color: var(--accent); }
+        .btn-scoring:hover { color: var(--accent); border-color: var(--accent); }
 
         .lb-search {
-            font-family: var(--mono); font-size: 12px; letter-spacing: 1px; color: var(--text);
-            background: var(--panel-dark); border: 1px solid var(--border-line); padding: 11px 16px; width: 280px; outline: none;
+            margin-left: auto; width: 300px; padding: 8px 4px 8px 28px; outline: none;
+            font-family: var(--body); font-size: 17px; font-weight: 500; color: var(--text);
+            border: none; border-bottom: 1px solid var(--border-line);
+            background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237E817E' stroke-width='2.2'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5L21 21'/%3E%3C/svg%3E") no-repeat 2px 50% / 16px;
         }
         .lb-search:focus { border-color: var(--accent); }
         .lb-search::placeholder { color: var(--dim); }
@@ -294,52 +293,51 @@
         #podium.hidden { display: none; }
         .podium-grid { display: grid; grid-template-columns: 1.18fr 1fr 1fr; gap: 18px; align-items: stretch; }
         .podium-card { background: var(--border); padding: 1px; clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%); }
-        .podium-inner { height: 100%; background: var(--panel-hover); padding: 24px 26px; clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 0 100%); }
+        .podium-inner {
+            position: relative; height: 100%; display: flex; flex-direction: column; background: var(--panel-hover); padding: 26px 28px 24px;
+            clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 0 100%);
+        }
         .podium-card.gold { background: var(--gold); }
-        .podium-card.gold .podium-inner { background: linear-gradient(180deg, #16130D, #111213); box-shadow: inset 0 0 60px rgba(255,185,87,.05); }
-        .podium-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-        .podium-rank { font-family: var(--display); font-size: 84px; line-height: .8; }
+        .podium-card.gold .podium-inner { background: linear-gradient(180deg, #16130D, #111213); }
+        .podium-top { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+        .podium-rank { font-family: var(--display); font-size: 96px; line-height: .78; }
         .podium-rank.r1 { color: var(--gold); }
         .podium-rank.r2 { color: var(--silver); }
         .podium-rank.r3 { color: var(--bronze); }
-        .podium-name { font-family: var(--display); font-size: 34px; letter-spacing: 1px; color: var(--text); line-height: 1; margin-top: 6px; }
-        .podium-players { font-family: var(--mono); font-size: 10px; letter-spacing: 1px; color: var(--dim); margin-top: 6px; }
-        .podium-score-row { display: flex; align-items: baseline; gap: 10px; margin-top: 18px; }
-        .podium-score { font-family: var(--mono); font-size: 40px; font-weight: 700; color: var(--text); }
-        .podium-pts { font-family: var(--mono); font-size: 11px; letter-spacing: 1px; color: var(--dim); }
-        .podium-boxes { display: flex; align-items: center; gap: 16px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #3A3D3C; }
-        .box-tally { display: flex; align-items: center; gap: 6px; }
-        .box-tally img { width: 22px; height: 22px; object-fit: contain; }
-        .box-tally span { font-family: var(--mono); font-size: 14px; font-weight: 600; color: var(--text); }
-        .podium-cta {
-            font-family: var(--display); font-size: 16px; letter-spacing: 2px; color: var(--text);
-            border: 1px solid var(--dash); padding: 7px 16px 5px; cursor: pointer; background: none; margin-top: 14px;
-        }
-        .podium-cta:hover { border-color: var(--accent); color: var(--accent); }
-
+        .podium-name { position: relative; font-family: var(--display); font-size: 40px; letter-spacing: .01em; color: var(--text); line-height: .95; margin-top: 18px; }
+        /* The three players, one per line, like a roster. */
+        .podium-players { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; font-family: var(--body); font-size: 16px; font-weight: 500; color: var(--muted); }
+        .podium-players > span { display: flex; align-items: center; gap: 8px; }
+        .podium-players svg { width: 14px; height: 14px; flex: none; fill: var(--dim); }
+        /* Score and boxes sit at the foot, so they line up across cards whatever the name length. */
+        .podium-score-row { display: flex; align-items: baseline; gap: 8px; margin-top: auto; padding-top: 24px; }
+        .podium-score { font-family: var(--display); font-size: 72px; line-height: .8; color: var(--text); }
+        .podium-pts { font-family: var(--body); font-size: 18px; font-weight: 600; color: var(--dim); }
+        .podium-boxes { margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(240,238,232,.1); }
+        .podium-boxes-label { font-family: var(--body); font-size: 15px; font-weight: 500; color: var(--dim); margin-bottom: 8px; }
+        .podium-tallies { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
+        .box-tally { display: flex; align-items: center; gap: 8px; font-family: var(--body); font-size: 16px; font-weight: 500; color: var(--muted); }
+        .box-tally img { width: 26px; height: 26px; object-fit: contain; }
+        .box-tally b { font-size: 18px; font-weight: 700; color: var(--text); }
         /* Delta chip — text carries the meaning, colour only reinforces it. */
-        .delta-chip { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .5px; color: var(--muted); text-align: right; }
+        .delta-chip { font-family: var(--body); font-size: 15px; font-weight: 600; color: var(--muted); text-align: right; }
         .delta-chip.up { color: var(--up); }
         .delta-chip.down { color: var(--down); }
+        .podium-delta { margin-top: 8px; text-align: left; font-size: 16px; }
 
         /* ── Leaderboard ── */
         .lb-head, .lb-row {
             display: grid;
-            grid-template-columns: 48px 44px minmax(0,1fr) 96px 96px 104px 128px 116px 92px;
-            gap: 10px; align-items: center;
+            grid-template-columns: 48px 44px minmax(0,1fr) 64px 64px 84px 150px 120px 32px;
+            gap: 12px; align-items: center;
         }
-        .lb.roster .lb-head, .lb.roster .lb-row { grid-template-columns: 48px minmax(0,1fr) 92px; }
-        .lb.roster .lb-col-hide { display: none; }
-        .lb-head {
-            padding: 10px 20px; border-top: 1px solid var(--border-line);
-            border-bottom: 1px dashed var(--dash); background: var(--panel-dark);
-        }
-        .lb-head span { font-family: var(--mono); font-size: 9px; letter-spacing: 2px; color: var(--dim); }
-        .lb-head .col-score { color: var(--text); }
+        .lb-head { padding: 12px 20px; border-top: 1px solid var(--border-line); border-bottom: 1px solid var(--border-line); }
+        .lb-head span { font-family: var(--body); font-size: 15px; font-weight: 500; color: var(--dim); }
+        .lb-head .col-score { color: var(--muted); }
         .lb-head img { width: 24px; height: 24px; object-fit: contain; }
         .lb-head .has-tip { cursor: help; border-bottom: 1px dotted var(--dash); width: fit-content; }
-        .lb-wrap { border-bottom: 1px dashed var(--border-line); }
-        .lb-row { padding: 13px 20px; position: relative; cursor: pointer; overflow: hidden; width: 100%; text-align: left; background: none; border: none; font: inherit; color: inherit; }
+        .lb-wrap { border-bottom: 1px solid rgba(240,238,232,.07); }
+        .lb-row { padding: 14px 20px; position: relative; cursor: pointer; overflow: hidden; width: 100%; text-align: left; background: none; border: none; font: inherit; color: inherit; }
         .lb-row:hover { background: var(--panel-hover); }
         .lb-row .edge { position: absolute; left: 0; top: 0; bottom: 0; width: 3px; }
         /* Painted sweep when a team's score changes between polls. */
@@ -348,29 +346,34 @@
             background: linear-gradient(100deg, transparent 30%, rgba(255,185,87,.18) 50%, transparent 70%);
             animation: rowSweep 1.4s ease-out both;
         }
-        .lb-rank { font-family: var(--display); font-size: 26px; color: var(--text); }
+        .lb-rank { font-family: var(--display); font-size: 28px; color: var(--text); }
         .lb-rank.r1 { color: var(--gold); } .lb-rank.r2 { color: var(--silver); } .lb-rank.r3 { color: var(--bronze); }
-        .lb-rank.rest { font-size: 20px; color: var(--dim); }
-        .lb-move { font-family: var(--mono); font-size: 12px; font-weight: 600; color: #55595A; }
+        .lb-rank.rest { font-size: 22px; color: var(--dim); }
+        /* Movement: a small solid triangle and the number in the display face, like rank and score. */
+        .lb-move { display: inline-flex; align-items: center; gap: 6px; font-family: var(--display); font-size: 24px; line-height: 1; color: var(--dim); }
+        .lb-move svg { width: 10px; height: 10px; fill: currentColor; flex: none; margin-top: -2px; }
         .lb-move.up { color: var(--up); } .lb-move.down { color: var(--down); }
+        .lb-move-none { display: block; width: 12px; height: 2px; background: #45494A; }
         .lb-team { min-width: 0; }
-        .lb-team-name { display: block; font-family: var(--body); font-size: 19px; font-weight: 700; letter-spacing: .5px; color: var(--text); line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .lb-members { display: block; font-family: var(--mono); font-size: 9px; letter-spacing: .5px; color: var(--dim); margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .lb-count { font-family: var(--mono); font-size: 15px; font-weight: 600; color: var(--muted); }
-        .lb-score { font-family: var(--mono); font-size: 21px; font-weight: 700; color: var(--text); }
-        .lb-delta { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .5px; color: var(--muted); }
+        .lb-team-name { display: block; font-family: var(--body); font-size: 19px; font-weight: 700; letter-spacing: .3px; color: var(--text); line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        /* Player names as separate words, spaced apart rather than joined by a symbol. */
+        .lb-members { display: flex; gap: 14px; margin-top: 3px; overflow: hidden; white-space: nowrap; font-family: var(--body); font-size: 15px; font-weight: 500; color: var(--dim); }
+        .lb-count { font-family: var(--body); font-size: 17px; font-weight: 600; color: var(--muted); }
+        .lb-score { font-family: var(--display); font-size: 30px; letter-spacing: .02em; color: var(--text); }
+        .lb-delta { font-family: var(--body); font-size: 15px; font-weight: 600; color: var(--muted); }
         .lb-delta.up { color: var(--up); } .lb-delta.down { color: var(--down); }
-        .lb-ago { font-family: var(--mono); font-size: 10px; letter-spacing: .5px; color: var(--dim); }
-        .lb-detail {
-            font-family: var(--display); font-size: 14px; letter-spacing: 2px; color: var(--muted);
-            border: 1px solid #3A3D3C; padding: 5px 10px 3px; text-align: center;
-        }
-        .lb-row:hover .lb-detail { border-color: var(--accent); color: var(--accent); }
-        .lb-empty { padding: 40px 20px; text-align: center; font-family: var(--mono); font-size: 13px; letter-spacing: 1px; color: var(--dim); }
+        .lb-ago { font-family: var(--body); font-size: 15px; font-weight: 500; color: var(--dim); }
+        .lb-detail { justify-self: end; display: grid; place-items: center; width: 28px; height: 28px; color: var(--dim); transition: transform .2s ease, color .15s ease; }
+        .lb-detail svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; }
+        .lb-row:hover .lb-detail { color: var(--accent); }
+        .lb-row[aria-expanded="true"] .lb-detail { transform: rotate(180deg); color: var(--accent); }
+        .lb-empty { padding: 40px 20px; text-align: center; font-family: var(--body); font-size: 18px; font-weight: 500; color: var(--dim); }
 
         /* Expanded team details — participants only; everything else is already in the row. */
-        .lb-details { background: var(--panel-dark); padding: 22px 32px 24px; animation: fadeInUp .3s ease both; }
-        .lb-details-kicker { font-family: var(--mono); font-size: 10px; letter-spacing: 3px; color: var(--accent); margin-bottom: 14px; }
+        .lb-details { background: var(--panel-dark); padding: 22px 32px 24px; }
+        /* Only when the viewer opens it: the table re-renders on every poll and must not replay this. */
+        .lb-details.opening { animation: fadeInUp .3s ease both; }
+        .lb-details-kicker { font-family: var(--body); font-size: 15px; font-weight: 600; color: var(--muted); margin-bottom: 12px; }
         .roster-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
         /* No avatar: we pull nothing from Twitch, and a placeholder circle only implies we do.
            The whole card is the link when a channel is provided; the arrow marks it as leaving. */
@@ -391,10 +394,10 @@
         }
         a.roster-card:hover::before { opacity: 1; transform: translateX(0); }
         .roster-name { display: block; font-family: var(--body); font-size: 17px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .roster-link { display: flex; align-items: center; gap: 5px; margin-top: 9px; font-family: var(--mono); font-size: 9px; letter-spacing: .5px; color: var(--twitch-light); }
+        .roster-link { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-family: var(--body); font-size: 15px; font-weight: 500; color: var(--twitch-light); }
         .roster-link svg { width: 10px; height: 10px; fill: currentColor; flex: none; }
         a.roster-card:hover .roster-link { color: #C79BFF; }
-        .roster-none { display: block; margin-top: 9px; font-family: var(--mono); font-size: 9px; letter-spacing: .5px; color: var(--dim); }
+        .roster-none { display: block; margin-top: 6px; font-family: var(--body); font-size: 15px; font-weight: 500; color: var(--dim); }
         /* Same leaving-the-site arrow as the WATCH cell in the stat strip. */
         .roster-out {
             position: absolute; right: 11px; top: 11px; width: 15px; height: 15px; pointer-events: none;
@@ -448,62 +451,97 @@
         .scoring-note p { font-family: var(--body); font-size: 17px; color: var(--muted); padding-left: 16px; margin-top: 4px; max-width: 900px; line-height: 1.45; }
         .scoring-note p b { color: var(--text); font-weight: 700; }
 
-        /* ── Community ── */
-        .community { position: relative; padding: 84px var(--shell); background: var(--footer); border-top: 1px dashed var(--dash); overflow: hidden; }
-        .community-glow { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(700px 340px at 50% 110%, rgba(255,185,87,.07), transparent 70%); }
-        .community-inner { position: relative; display: flex; flex-direction: column; align-items: center; gap: 26px; }
-        .community-inner img { width: 360px; max-width: 80%; display: block; }
-        .community-tagline { font-family: var(--body); font-size: 21px; font-weight: 500; letter-spacing: 1.5px; color: var(--muted); text-align: center; }
-        .community-btns { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
-
-        /* ── Footer ── */
-        .footer { padding: 36px var(--shell); background: var(--footer); border-top: 1px dashed var(--dash); display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
-        .footer-title { font-family: var(--display); font-size: 26px; letter-spacing: 2px; color: var(--text); }
-        .footer-title span { color: var(--dim); }
-        .footer-status { font-family: var(--mono); font-size: 10px; letter-spacing: 1px; color: var(--dim); width: 100%; }
-        .footer-status.error { color: var(--down); }
+        /* ── Closing: one image band, one main action, two plain links ── */
+        .closing {
+            position: relative; isolation: isolate; overflow: hidden;
+            display: flex; align-items: center; min-height: min(78svh, 720px);
+            padding: 96px var(--shell); background: var(--footer);
+        }
+        .closing-media { position: absolute; inset: 0; z-index: -3; width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; }
+        /* WebGL halftone of the image, drawn over it once the shader is running (the img stays as
+           the fallback underneath). */
+        .closing-shader { position: absolute; inset: 0; z-index: -3; display: block; width: 100%; height: 100%; }
+        /* Film grain over the band, a stronger and moving cousin of the page grain. */
+        .closing-grain {
+            position: absolute; inset: -80px; z-index: 0; pointer-events: none; opacity: .5; mix-blend-mode: overlay;
+            background-size: 360px 360px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+            animation: grainShift .9s steps(6) infinite;
+        }
+        .closing-inner { position: relative; z-index: 1; }
+        @keyframes grainShift {
+            0% { transform: translate(0, 0); } 20% { transform: translate(-48px, 22px); } 40% { transform: translate(30px, -40px); }
+            60% { transform: translate(-20px, 52px); } 80% { transform: translate(54px, 14px); } 100% { transform: translate(0, 0); }
+        }
+        .closing::after {
+            content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+            background:
+                linear-gradient(90deg, rgba(5,6,7,.45) 0%, rgba(5,6,7,.2) 40%, transparent 65%),
+                linear-gradient(180deg, var(--panel) 0%, transparent 20%);
+        }
+        .closing-inner { max-width: 760px; }
+        .closing-title { font-family: var(--display); font-weight: 400; font-size: clamp(64px, 8vw, 128px); line-height: .85; color: var(--text); }
+        .closing-text { margin-top: 20px; max-width: 64ch; font-size: clamp(19px, 1.6vw, 22px); font-weight: 500; line-height: 1.4; color: var(--muted); }
+        /* One sentence per line. */
+        .closing-text span { display: block; text-wrap: balance; }
+        .closing-actions { display: flex; align-items: center; gap: 18px 30px; flex-wrap: wrap; margin-top: 32px; }
+        .closing-link {
+            display: inline-flex; align-items: center; gap: 9px; padding-bottom: 3px;
+            font-family: var(--display); font-size: 22px; letter-spacing: 1.5px; color: var(--text);
+            border-bottom: 1px solid rgba(240,238,232,.3);
+        }
+        .closing-link svg { width: 18px; height: 18px; flex: none; }
+        .closing-link.twitch svg { fill: var(--twitch-light); }
+        .closing-link.discord svg { fill: #8C95F8; }
+        .closing-link:hover { color: var(--accent); border-color: var(--accent); }
 
         /* ── Responsive (≤900px — recomposed, not scaled down) ── */
         @media (max-width: 900px) {
             :root { --gutter: 16px; --gutter-sm: 16px; }
-            .status-header { height: 48px; gap: 10px; }
-            .header-title { font-size: 16px; }
-            .header-state { font-size: 9px; padding: 4px 7px; }
-                .hero-inner { padding: 28px 20px 22px; max-width: none; }
-            .hero-kicker { font-size: 72px; }
-            .hero-tagline { font-size: 16px; margin: 14px 0 20px; }
-            /* Landscape art in a narrow column: park it across the top under the title and
-               darken downward, rather than shrinking the desktop composition. */
-            .hero-art {
-                top: -3%; left: -20%; right: -20%; width: auto; transform: none;
-            }
-            .hero-scrim {
-                background: linear-gradient(180deg, rgba(8,10,12,.15) 0%, rgba(8,10,12,.55) 34%, rgba(8,10,12,.9) 58%, var(--panel-dark) 78%);
-            }
-            .hero-state-block { gap: 22px; }
-            .timer-num { font-size: 44px; }
-            .timer-seg { min-width: 56px; }
-            .timer-seg + .timer-seg { padding-left: 14px; margin-left: 14px; }
-            .prize-amount { font-size: 40px; }
-            .winner-name { font-size: 48px; }
-            .winner-badge { font-size: 24px; }
-            .cta-row { margin-top: 22px; flex-direction: column; }
-            .btn { justify-content: center; font-size: 19px; }
+            .status-header { height: 48px; gap: 10px; padding-left: 16px; }
+            .header-buy { display: none; }
+            .brand { gap: 9px; }
+            .brand-sand, .brand-name { font-size: 23px; }
+            .header-live { padding-right: 16px; font-size: 15px; }
+            /* One column: the frame on top with the mark across its foot, the card below. */
+            .hero { grid-template-columns: 1fr; grid-template-rows: auto; height: auto; min-height: 0; max-height: none; }
+            .hero-frame { height: calc(100svh - 48px); min-height: 640px; }
             .stat-strip { grid-template-columns: 1fr 1fr; }
-            .stat, .stat:first-child { padding: 12px 16px; }
+            .stat { padding: 14px 16px 13px; }
             .stat:nth-child(2n) { border-right: none; }
-            .stat:nth-child(n+3) { border-top: 1px dashed var(--dash); }
-            .stat-out { display: none; }
-            .section { padding: 24px var(--shell) 8px; }
-            .section-title { font-size: 26px; }
-            .btn-scoring { margin-left: 0; font-size: 14px; padding: 7px 14px 5px; }
-            .lb-search { width: 100%; }
+            .stat:nth-child(n+3) { border-top: 1px solid rgba(240,238,232,.08); }
+            .stat-num { font-size: 36px; }
+            .stat-label { font-size: 15px; }
+            .stat-out { right: 12px; top: 12px; width: 18px; height: 18px; }
+            .hero-rail { display: none; }
+            .hero-pause { width: 48px; height: 48px; }
+            /* The copy drops into the flow at the foot of the frame; the mark sits on the video above it. */
+            .hero-frame { display: flex; flex-direction: column; justify-content: flex-end; }
+            .frame-mark { display: block; flex: none; width: calc(100% - 32px); height: auto; margin: 0 16px 16px; fill: var(--accent); animation: railMark 1s .1s cubic-bezier(.7,0,.2,1) both; }
+            .hero-frame::after { background: linear-gradient(180deg, transparent 15%, rgba(8,10,12,.55) 45%, rgba(8,10,12,.92) 100%); }
+            .hero-copy { position: relative; padding: 0 16px 26px; }
+            .hero-title { font-size: 60px; }
+            .hero-meta { margin-top: 10px; gap: 4px 18px; }
+            .hero-tagline { font-size: 19px; }
+            .hero-by { font-size: 17px; }
+            /* The countdown spans the full width: three equal columns, digits sized to the screen. */
+            .hero-state-block, .hero-head { align-self: stretch; }
+            .timer-seg { flex: 1; min-width: 0; }
+            .timer-num { font-size: clamp(64px, 24vw, 128px); }
+            .timer-seg + .timer-seg { padding-left: 16px; margin-left: 16px; }
+            .section { padding: 40px var(--shell) 8px; }
+            .section-title { font-size: 40px; }
+            .btn-scoring { font-size: 16px; }
+            .lb-search { width: 100%; margin-left: 0; }
+            .section-note { margin-left: 0; }
+            .podium-rank { font-size: 64px; }
+            .podium-score { font-size: 56px; }
             .podium-grid { grid-template-columns: 1fr; }
-            .podium-rank { font-size: 52px; }
             /* Leaderboard collapses to rank · movement · team · score. */
             .lb-head { display: none; }
-            .lb-row { grid-template-columns: 30px 26px minmax(0,1fr) auto; padding: 11px 8px; gap: 10px; }
-            .lb.roster .lb-row { grid-template-columns: 30px minmax(0,1fr); }
+            .lb-row { grid-template-columns: 30px 26px minmax(0,1fr) auto; padding: 12px 8px; gap: 10px; }
+            .lb-score { font-size: 26px; }
+            .lb-members { gap: 10px; font-size: 14px; }
             .lb-col-mobile-hide { display: none; }
             .lb-rank { font-size: 18px; }
             .lb-rank.rest { font-size: 16px; }
@@ -526,17 +564,13 @@
             }
             .step-4 { padding-bottom: 18px; clip-path: polygon(0 0, 50% 12px, 100% 0, 100% 100%, 0 100%); }
             .step-n { font-size: 32px; }
-            .community { padding: 40px var(--shell); }
-            .community-inner img { width: 200px; }
-            .community-btns { flex-direction: column; width: 100%; }
-            .footer { padding: 24px var(--shell); }
+            .closing { min-height: 0; padding: 72px var(--shell); }
+            .closing::after { background: linear-gradient(180deg, var(--panel) 0%, rgba(5,6,7,.55) 30%, rgba(5,6,7,.85) 100%); }
+            .closing-actions { flex-direction: column; align-items: flex-start; }
         }
 
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation: none !important; transition: none !important; }
-            /* The ambient layer exists only to move — with motion off it is just haze, so drop it.
-               Revealed content must stay put and visible rather than hang at opacity 0. */
-            .reveal { opacity: 1; transform: none; }
         }
     </style>
 </head>
@@ -544,57 +578,70 @@
     <div class="page">
         <!-- ══════════ STATUS HEADER ══════════ -->
         <header class="status-header">
-            <img src="tournament-assets/sand-logo.webp" alt="SAND">
-            <span class="status-dot" id="status-dot"></span>
-            <span class="header-title">TWITCH RIVALS</span>
+            <a class="brand" href="#top" aria-label="SAND × Twitch Rivals, back to top">
+                <span class="brand-sand">SAND</span>
+                <span class="brand-x" aria-hidden="true">×</span>
+                <span class="brand-name">TWITCH RIVALS</span>
+            </a>
             <span class="header-spacer"></span>
-            <span class="header-state" id="header-state">—</span>
-            <span class="header-timer tnum" id="header-timer"></span>
+            <span class="header-live" id="header-live" role="status">
+                <span class="status-dot live" id="status-dot"></span>
+                <span class="header-state" id="header-state">Live</span>
+                <span class="header-timer" id="header-timer"></span>
+            </span>
+            <a class="header-buy" href="https://store.steampowered.com/app/1431300/SAND_Raiders_of_Sophie/" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.2A10.8 10.8 0 0 0 1.24 11.06l5.79 2.39a3.05 3.05 0 0 1 1.72-.53h.15l2.58-3.73v-.05a4.08 4.08 0 1 1 4.08 4.08h-.09l-3.670 2.62v.13a3.06 3.06 0 0 1-6.04.71l-4.14-1.710A10.8 10.8 0 1 0 12 1.2zm-4.2 16.4-1.33-.55a2.29 2.29 0 0 0 4.24-.16 2.29 2.29 0 0 0-1.240-3 2.28 2.28 0 0 0-1.750-.03l1.37.57a1.69 1.69 0 0 1-1.29 3.12zm10.48-8.44a2.72 2.72 0 1 0-2.72 2.72 2.72 2.72 0 0 0 2.72-2.72zm-4.76 0a2.04 2.04 0 1 1 2.04 2.04 2.04 2.04 0 0 1-2.04-2.04z"/></svg><span>GET SAND ON STEAM</span>
+            </a>
         </header>
 
         <!-- ══════════ HERO ══════════ -->
-        <section class="hero">
-            <div class="hero-glow"></div>
-            <!-- The decor is anchored to this centred column, not to the viewport, so it keeps its
-                 place next to the copy however wide the screen gets. -->
-            <div class="hero-shell">
-                <div class="hero-art" aria-hidden="true"></div>
-                <div class="hero-scrim" aria-hidden="true"></div>
-            <div class="hero-inner">
-                <h1 class="hero-kicker">TWITCH<br><span>RIVALS</span></h1>
-                <div class="hero-tagline" id="hero-tagline">SAND EXTRACTION TOURNAMENT · ONE $10,000 WINNER</div>
-                <!-- State-driven block: countdown (Upcoming/Live) or champion (Finished) -->
-                <div id="hero-state-block"></div>
-                <div class="cta-row">
-                    <a class="btn btn-primary" href="#leaderboard" id="hero-cta">VIEW LEADERBOARD</a>
-                    <a class="btn btn-outline" href="https://store.steampowered.com/app/1431300/SAND_Raiders_of_Sophie/" target="_blank" rel="noopener">
-                        <svg viewBox="0 0 24 24"><path d="M12 1.2A10.8 10.8 0 0 0 1.24 11.06l5.79 2.39a3.05 3.05 0 0 1 1.72-.53h.15l2.58-3.73v-.05a4.08 4.08 0 1 1 4.08 4.08h-.09l-3.67 2.62v.13a3.06 3.06 0 0 1-6.04.71l-4.14-1.71A10.8 10.8 0 1 0 12 1.2zm-4.2 16.4-1.33-.55a2.29 2.29 0 0 0 4.24-.16 2.29 2.29 0 0 0-1.24-3 2.28 2.28 0 0 0-1.75-.03l1.37.57a1.69 1.69 0 0 1-1.29 3.12zm10.48-8.44a2.72 2.72 0 1 0-2.72 2.72 2.72 2.72 0 0 0 2.72-2.72zm-4.76 0a2.04 2.04 0 1 1 2.04 2.04 2.04 2.04 0 0 1-2.04-2.04z"/></svg>
-                        <span>GET SAND ON STEAM</span>
-                    </a>
+        <section class="hero" id="top">
+            <div class="hero-frame">
+                <video class="hero-video" id="hero-video" autoplay muted loop playsinline preload="auto" poster="tournament-assets/hero-poster.webp" aria-hidden="true">
+                    <source src="tournament-assets/hero-loop.webm" type="video/webm">
+                    <source src="tournament-assets/hero-loop.mp4" type="video/mp4">
+                </video>
+                <button class="hero-pause" id="hero-pause" type="button" aria-label="Pause background video"></button>
+                <svg class="frame-mark" viewBox="0 0 202 100" aria-hidden="true"><path fill-rule="evenodd" d="M6 0H46V30H29V17H17V42H40L46 48V100H0V70H17V83H29V58H6L0 52V6Z M52 100V8L60 0H90L98 8V100H81V72H69V100Z M69 17V56H81V17Z M104 100V0H119L133 60V0H150V100H135L121 40V100Z M156 0H192L202 10V90L192 100H156Z M173 17V83H185V17Z"/></svg>
+                <div class="hero-copy">
+                    <!-- Countdown to the end of the event -->
+                    <div class="hero-state-block" id="hero-state-block"></div>
+                    <div class="hero-head">
+                        <h1 class="hero-title">Twitch Rivals</h1>
+                        <div class="hero-meta">
+                            <p class="hero-tagline">One team takes <span class="hero-prize">$10,000</span>.</p>
+                            <a class="hero-by" href="https://www.tinybuild.com/" target="_blank" rel="noopener">Presented by <b>tinyBuild</b></a>
+                        </div>
+                    </div>
                 </div>
             </div>
-            </div><!-- /hero-shell -->
+            <div class="hero-rail">
+                <div class="rail-body">
+                    <svg class="rail-mark" viewBox="0 0 100 202" preserveAspectRatio="xMidYMid meet" role="img" aria-label="SAND"><path fill-rule="evenodd" transform="translate(100 0) rotate(90)" d="M6 0H46V30H29V17H17V42H40L46 48V100H0V70H17V83H29V58H6L0 52V6Z M52 100V8L60 0H90L98 8V100H81V72H69V100Z M69 17V56H81V17Z M104 100V0H119L133 60V0H150V100H135L121 40V100Z M156 0H192L202 10V90L192 100H156Z M173 17V83H185V17Z"/></svg>
+                </div>
+                <div class="rail-leaders">
+                    <div class="rail-label"><span>Leading now</span><a href="#podium">Standings</a></div>
+                    <ol class="rail-list" id="rail-list"></ol>
+                </div>
+            </div>
             <!-- Stat strip: every value computed from the leaderboard payload -->
             <div class="stat-strip">
                 <div class="stat">
                     <div class="stat-num tnum" id="stat-teams">—</div>
-                    <div class="stat-label">TEAMS</div>
+                    <div class="stat-label">Teams</div>
                 </div>
                 <div class="stat">
                     <div class="stat-num tnum" id="stat-players">—</div>
-                    <div class="stat-label" id="stat-players-label">PLAYERS</div>
+                    <div class="stat-label" id="stat-players-label">Players</div>
                 </div>
                 <div class="stat">
                     <div class="stat-num tnum" id="stat-duration">—</div>
-                    <div class="stat-label">TOURNAMENT DURATION</div>
+                    <div class="stat-label">Hours of play</div>
                 </div>
                 <a class="stat stat-link" href="https://www.twitch.tv/directory/category/sand" target="_blank" rel="noopener">
                     <svg class="stat-out" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18L18 6M18 6H9.5M18 6v8.5"></path></svg>
-                    <div class="stat-num">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714zM11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714z"/></svg>
-                        <span>WATCH</span>
-                    </div>
-                    <div class="stat-label">SAND ON TWITCH</div>
+                    <div class="stat-num"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714zM11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714z"/></svg><span>WATCH</span></div>
+                    <div class="stat-label">SAND on Twitch</div>
                 </a>
             </div>
         </section>
@@ -602,9 +649,9 @@
         <!-- ══════════ PODIUM ══════════ -->
         <section class="section" id="podium">
             <div class="section-head reveal">
-                <h2 class="section-title" id="podium-title">CURRENT STANDINGS</h2>
-                <span class="rule"></span>
-                <span class="section-note" id="podium-note">RECALCULATED AFTER EVERY EXTRACTION</span>
+                <h2 class="section-title">CURRENT STANDINGS</h2>
+                
+                <span class="section-note">Recalculated after every extraction</span>
             </div>
             <div class="podium-grid reveal" id="podium-grid"></div>
         </section>
@@ -612,22 +659,22 @@
         <!-- ══════════ LEADERBOARD ══════════ -->
         <section class="section" id="leaderboard">
             <div class="section-head reveal">
-                <h2 class="section-title" id="lb-title">LEADERBOARD</h2>
-                <a class="btn-scoring" href="#scoring"><span>HOW SCORING WORKS</span><span class="caret">▾</span></a>
-                <span class="rule"></span>
+                <h2 class="section-title">LIVE LEADERBOARD</h2>
+                <a class="btn-scoring" href="#scoring">How does scoring work?</a>
+                
                 <input class="lb-search" id="lb-search" type="search" autocomplete="off"
-                       placeholder="JUMP TO TEAM OR PLAYER" aria-label="Jump to team or player">
+                       placeholder="Find a team or player" aria-label="Find a team or player">
             </div>
             <div class="lb reveal" id="lb">
                 <div class="lb-head">
-                    <span>RANK</span>
-                    <span class="lb-col-hide has-tip" title="Position change since the last leaderboard recalculation. Any extraction — the team's own or an opponent's — can move a team up or down.">Δ ⓘ</span>
-                    <span>TEAM</span>
-                    <span class="lb-col-hide lb-col-mobile-hide has-tip" title="Alarm Boxes · 10 points each"><img src="tournament-assets/icon-alarm.png" alt="Alarm Boxes ×10"></span>
-                    <span class="lb-col-hide lb-col-mobile-hide has-tip" title="Blackboxes · 5 points each"><img src="tournament-assets/icon-blackbox.png" alt="Blackboxes ×5"></span>
-                    <span class="lb-col-hide col-score">SCORE</span>
-                    <span class="lb-col-hide lb-col-mobile-hide">LATEST CHANGE</span>
-                    <span class="lb-col-hide lb-col-mobile-hide">LAST EXTRACTION</span>
+                    <span>Rank</span>
+                    <span class="lb-col-hide has-tip" title="Position change since the last leaderboard recalculation. Any extraction, the team's own or an opponent's, can move a team up or down.">Move</span>
+                    <span>Team</span>
+                    <span class="lb-col-hide lb-col-mobile-hide has-tip" title="Alarm Boxes, 10 points each"><img src="tournament-assets/icon-alarm.png" alt="Alarm Boxes ×10"></span>
+                    <span class="lb-col-hide lb-col-mobile-hide has-tip" title="Blackboxes, 5 points each"><img src="tournament-assets/icon-blackbox.png" alt="Blackboxes ×5"></span>
+                    <span class="lb-col-hide col-score">Score</span>
+                    <span class="lb-col-hide lb-col-mobile-hide">Latest change</span>
+                    <span class="lb-col-hide lb-col-mobile-hide">Last extraction</span>
                     <span class="lb-col-hide lb-col-mobile-hide"></span>
                 </div>
                 <div id="lb-body"></div>
@@ -637,8 +684,8 @@
         <!-- ══════════ HOW SCORING WORKS ══════════ -->
         <section class="section scoring" id="scoring">
             <div class="section-head reveal">
-                <h2 class="section-title">HOW SCORING WORKS</h2>
-                <span class="rule"></span>
+                <h2 class="section-title">How does scoring work?</h2>
+                
             </div>
             <div class="scoring-cards reveal">
                 <div class="scoring-card alarm">
@@ -689,34 +736,24 @@
             </div>
         </section>
 
-        <!-- ══════════ COMMUNITY ══════════ -->
-        <section class="community">
-            <div class="community-glow"></div>
-            <div class="community-inner reveal">
-                <img src="tournament-assets/sand-logo.webp" alt="SAND — Raiders of Sophie">
-                <div class="community-tagline">FOLLOW THE TOURNAMENT. JOIN THE EXPEDITION.</div>
-                <div class="community-btns">
+        <!-- ══════════ CLOSING ══════════ -->
+        <section class="closing">
+            <img class="closing-media" id="closing-media" src="tournament-assets/closing-trampler.webp" alt="" loading="lazy">
+            <div class="closing-grain" aria-hidden="true"></div>
+            <div class="closing-inner">
+                <h2 class="closing-title">Join the expedition</h2>
+                <p class="closing-text"><span>SAND: Raiders of Sophie is out on Steam.</span> <span>Watch the tournament on Twitch and join the community on Discord.</span></p>
+                <div class="closing-actions">
                     <a class="btn btn-primary" href="https://store.steampowered.com/app/1431300/SAND_Raiders_of_Sophie/" target="_blank" rel="noopener">
                         <svg viewBox="0 0 24 24"><path d="M12 1.2A10.8 10.8 0 0 0 1.24 11.06l5.79 2.39a3.05 3.05 0 0 1 1.72-.53h.15l2.58-3.73v-.05a4.08 4.08 0 1 1 4.08 4.08h-.09l-3.67 2.62v.13a3.06 3.06 0 0 1-6.04.71l-4.14-1.71A10.8 10.8 0 1 0 12 1.2zm-4.2 16.4-1.33-.55a2.29 2.29 0 0 0 4.24-.16 2.29 2.29 0 0 0-1.24-3 2.28 2.28 0 0 0-1.75-.03l1.37.57a1.69 1.69 0 0 1-1.29 3.12zm10.48-8.44a2.72 2.72 0 1 0-2.72 2.72 2.72 2.72 0 0 0 2.72-2.72zm-4.76 0a2.04 2.04 0 1 1 2.04 2.04 2.04 2.04 0 0 1-2.04-2.04z"/></svg>
                         <span>GET SAND ON STEAM</span>
                     </a>
-                    <a class="btn btn-twitch" href="https://www.twitch.tv/directory/category/sand" target="_blank" rel="noopener">
-                        <svg viewBox="0 0 24 24"><path d="M6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714zM11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714z"/></svg>
-                        <span>WATCH ON TWITCH</span>
-                    </a>
-                    <a class="btn btn-discord" href="https://discord.gg/sandgame" target="_blank" rel="noopener">
-                        <svg viewBox="0 0 24 24"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
-                        <span>JOIN DISCORD</span>
-                    </a>
+                    <a class="closing-link twitch" href="https://www.twitch.tv/directory/category/sand" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714zM11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714z"/></svg><span>Watch on Twitch</span></a>
+                    <a class="closing-link discord" href="https://discord.gg/sandgame" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg><span>Join the Discord</span></a>
                 </div>
             </div>
         </section>
 
-        <!-- ══════════ FOOTER ══════════ -->
-        <footer class="footer">
-            <span class="footer-title">TWITCH RIVALS <span>×</span> SAND</span>
-            <span class="footer-status" id="footer-status"></span>
-        </footer>
     </div>
 
     <div class="grain" aria-hidden="true"></div>
@@ -739,6 +776,7 @@
         let lastData = null;      // last successfully fetched payload (kept on fetch error)
         let hasError = false;
         let expandedTeam = null;  // teamName of the expanded row
+        let justOpened = false;   // the next render shows the details panel for the first time
         let query = '';           // "jump to team or player" filter
         let scoreByTeam = {};     // teamName → score at the previous poll, to detect extractions
         let flashUntil = {};      // teamName → timestamp while the update sweep is showing
@@ -759,15 +797,15 @@
             return isNaN(date.getTime()) ? null : date;
         }
 
-        // Relative time such as "12 MIN AGO"; "NO EXTRACTION YET" when null.
+        // Relative time such as "12 min ago"; "No extraction yet" when null.
         function relativeTime(value) {
             const date = parseUtc(value);
-            if (!date) return 'NO EXTRACTION YET';
+            if (!date) return 'No extraction yet';
             const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
-            if (seconds < 60) return Math.max(0, seconds) + ' SEC AGO';
-            if (seconds < 3600) return Math.floor(seconds / 60) + ' MIN AGO';
-            if (seconds < 86400) return Math.floor(seconds / 3600) + ' H AGO';
-            return Math.floor(seconds / 86400) + ' D AGO';
+            if (seconds < 60) return Math.max(0, seconds) + ' sec ago';
+            if (seconds < 3600) return Math.floor(seconds / 60) + ' min ago';
+            if (seconds < 86400) return Math.floor(seconds / 3600) + ' h ago';
+            return Math.floor(seconds / 86400) + ' d ago';
         }
 
         // Breaks a positive second-count into DD/HH/MM/SS segment tuples.
@@ -779,8 +817,8 @@
             const secs = s % 60;
             const pad = n => String(n).padStart(2, '0');
             return days > 0
-                ? [[pad(days), 'DAYS'], [pad(hours), 'HRS'], [pad(minutes), 'MINS'], [pad(secs), 'SECS']]
-                : [[pad(hours), 'HOURS'], [pad(minutes), 'MINUTES'], [pad(secs), 'SECONDS']];
+                ? [[pad(days), 'days'], [pad(hours), 'hours'], [pad(minutes), 'min'], [pad(secs), 'sec']]
+                : [[pad(hours), 'hours'], [pad(minutes), 'minutes'], [pad(secs), 'seconds']];
         }
 
         function shortTimer(totalSeconds) {
@@ -790,15 +828,54 @@
             const hours = Math.floor((s % 86400) / 3600);
             const minutes = Math.floor((s % 3600) / 60);
             const secs = s % 60;
-            return (days > 0 ? days + 'D ' : '') + pad(hours) + ':' + pad(minutes) + ':' + pad(secs);
+            return (days > 0 ? days + 'd ' : '') + pad(hours) + ':' + pad(minutes) + ':' + pad(secs);
         }
 
         function isSafeUrl(url) {
             return typeof url === 'string' && /^https?:\/\//i.test(url);
         }
 
-        function membersPlainText(members) {
-            return (members || []).map(m => m.displayName || '').join(' · ');
+        // Player names as separate elements, spaced by CSS rather than joined with a symbol.
+        // withIcon: a small player glyph before each name (podium cards).
+        function membersList(members, className, withIcon) {
+            const list = el('span', className);
+            (members || []).forEach(m => {
+                const item = el('span');
+                if (withIcon) item.appendChild(playerIcon());
+                item.appendChild(document.createTextNode(m.displayName || ''));
+                list.appendChild(item);
+            });
+            return list;
+        }
+
+        function playerIcon() {
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('viewBox', '0 0 24 24');
+            svg.setAttribute('aria-hidden', 'true');
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', 'M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5 0-9 2.6-9 6v2h18v-2c0-3.4-4-6-9-6z');
+            svg.appendChild(path);
+            return svg;
+        }
+
+        function triangleIcon(up) {
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('viewBox', '0 0 10 10');
+            svg.setAttribute('aria-hidden', 'true');
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', up ? 'M5 1L10 9H0Z' : 'M5 9L0 1H10Z');
+            svg.appendChild(path);
+            return svg;
+        }
+
+        function chevronIcon() {
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('viewBox', '0 0 24 24');
+            svg.setAttribute('aria-hidden', 'true');
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', 'M5 9l7 7 7-7');
+            svg.appendChild(path);
+            return svg;
         }
 
         function arrowIcon() {
@@ -822,61 +899,35 @@
             return svg;
         }
 
-        // ── countdown target for the current state ──
-        function countdownTarget(data) {
-            if (!data) return null;
-            if (data.state === 'Upcoming') return { label: 'TOURNAMENT STARTS IN', at: parseUtc(data.startTime) };
-            if (data.state === 'Live') return { label: 'TIME REMAINING', at: parseUtc(data.endTime) };
-            return null; // Finished: no countdown
-        }
-
         // Rebuilds only the hero countdown + header timer (ticks every second).
         function renderCountdown() {
             const block = document.getElementById('hero-state-block');
             const headerTimer = document.getElementById('header-timer');
             if (!lastData) return;
 
-            if (lastData.state === 'Finished') {
-                headerTimer.textContent = '';
-                return; // hero champion block is rendered by renderAll, not per-second
-            }
-
-            const target = countdownTarget(lastData);
-            if (target && !target.at) {
-                // Live with no schedule configured: nothing to count down to — hide the block instead
-                // of freezing a 00:00:00 timer.
+            const endAt = parseUtc(lastData.endTime);
+            if (!endAt) {
+                // No schedule configured: nothing to count down to — hide the block instead of
+                // freezing a 00:00:00 timer.
                 headerTimer.textContent = '';
                 block.textContent = '';
                 return;
             }
 
-            const remaining = target && target.at ? (target.at.getTime() - Date.now()) / 1000 : 0;
-            headerTimer.textContent = target && target.at ? shortTimer(remaining) : '';
+            const remaining = (endAt.getTime() - Date.now()) / 1000;
+            headerTimer.textContent = shortTimer(remaining) + ' left';
 
             // Rebuild the countdown portion only if the block isn't already a countdown.
+            // No label: the header already says "left" next to the same countdown.
             let timer = block.querySelector('.timer-segs');
-            let label = block.querySelector('.timer-label');
             if (!timer) {
                 block.textContent = '';
-                const wrapper = el('div', 'hero-state-block');
-
-                const timerCol = el('div');
-                const head = el('div', 'timer-head');
-                label = el('span', 'timer-label', target ? target.label : '');
-                head.appendChild(label);
-                head.appendChild(el('span', 'caret', '▸'));
-                timerCol.appendChild(head);
                 timer = el('div', 'timer-segs');
-                timerCol.appendChild(timer);
-                wrapper.appendChild(timerCol);
-
-                wrapper.appendChild(buildPrize());
-                block.appendChild(wrapper);
+                timer.setAttribute('aria-label', 'Time left');
+                block.appendChild(timer);
             }
-            if (label && target) label.textContent = target.label;
-
             // Refresh segment numbers.
-            const segs = timerSegments(target && target.at ? remaining : 0);
+            const segs = timerSegments(remaining);
             timer.textContent = '';
             segs.forEach(([num, unit]) => {
                 const seg = el('div', 'timer-seg');
@@ -884,51 +935,6 @@
                 seg.appendChild(el('div', 'timer-unit', unit));
                 timer.appendChild(seg);
             });
-        }
-
-        function buildPrizeBy() {
-            const by = document.createElement('a');
-            by.className = 'prize-by';
-            by.setAttribute('href', 'https://www.twitch.tv/theburntpeanut');
-            by.setAttribute('target', '_blank');
-            by.setAttribute('rel', 'noopener');
-            by.appendChild(twitchIcon());
-            const label = el('span');
-            label.appendChild(document.createTextNode('PRESENTED BY '));
-            label.appendChild(el('b', null, 'THEBURNTPEANUT'));
-            by.appendChild(label);
-            return by;
-        }
-
-        function buildPrize() {
-            const prize = el('div', 'prize');
-            prize.appendChild(el('div', 'prize-amount', '$10,000'));
-            prize.appendChild(el('div', 'prize-label', 'FIRST PLACE PRIZE'));
-            prize.appendChild(buildPrizeBy());
-            return prize;
-        }
-
-        // Builds the Finished champion block from the top team.
-        function buildChampion(top) {
-            const wrap = el('div', 'winner');
-            wrap.appendChild(el('div', 'winner-kicker', 'TWITCH RIVALS CHAMPIONS · FINAL RESULTS'));
-            wrap.appendChild(el('div', 'winner-name', top ? top.teamName : '—'));
-
-            const meta = el('div', 'winner-meta');
-            meta.appendChild(el('span', 'winner-score tnum', (top ? top.score : 0) + ' POINTS'));
-            if (top) {
-                meta.appendChild(el('span', 'winner-items',
-                    top.alarmLockBoxCount + ' ALARM BOXES · ' + top.blackBoxCount + ' BLACKBOXES'));
-            }
-            wrap.appendChild(meta);
-
-            if (top) wrap.appendChild(el('div', 'winner-players', membersPlainText(top.members)));
-
-            const badges = el('div', 'winner-badges');
-            badges.appendChild(el('span', 'winner-badge', '$10,000 WINNER'));
-            badges.appendChild(buildPrizeBy());
-            wrap.appendChild(badges);
-            return wrap;
         }
 
         // ── shared cells ──
@@ -939,11 +945,11 @@
         // Wording carries the change; colour only reinforces it. A team that has never extracted
         // has no delta to report — saying "no change" there would imply it had been recalculated.
         function deltaText(team) {
-            if (!team.lastExtractionAt) return 'NO EXTRACTION YET';
+            if (!team.lastExtractionAt) return 'No extraction yet';
             const delta = team.scoreDelta;
-            if (delta > 0) return '+' + delta + ' AFTER EXTRACTION';
-            if (delta < 0) return '−' + Math.abs(delta) + ' AFTER EXTRACTION';
-            return 'NO CHANGE';
+            if (delta > 0) return '+' + delta + ' after extraction';
+            if (delta < 0) return '−' + Math.abs(delta) + ' after extraction';
+            return 'No change';
         }
 
         function deltaClass(team) {
@@ -951,13 +957,14 @@
             return team.scoreDelta > 0 ? ' up' : team.scoreDelta < 0 ? ' down' : '';
         }
 
-        function buildBoxTally(src, alt, count) {
+        function buildBoxTally(src, count, one, many) {
             const tally = el('span', 'box-tally');
             const img = el('img');
             img.setAttribute('src', src);
-            img.setAttribute('alt', alt);
+            img.setAttribute('alt', '');
             tally.appendChild(img);
-            tally.appendChild(el('span', 'tnum', '×' + count));
+            tally.appendChild(el('b', 'tnum', String(count)));
+            tally.appendChild(document.createTextNode(count === 1 ? one : many));
             return tally;
         }
 
@@ -968,70 +975,72 @@
 
             const top = el('div', 'podium-top');
             top.appendChild(el('span', 'podium-rank r' + team.position, String(team.position).padStart(2, '0')));
-            top.appendChild(el('span', 'delta-chip' + deltaClass(team), deltaText(team)));
             inner.appendChild(top);
 
             inner.appendChild(el('div', 'podium-name', team.teamName));
-            inner.appendChild(el('div', 'podium-players', membersPlainText(team.members)));
+            inner.appendChild(membersList(team.members, 'podium-players', true));
 
             const scoreRow = el('div', 'podium-score-row');
             scoreRow.appendChild(el('span', 'podium-score tnum', String(team.score)));
-            scoreRow.appendChild(el('span', 'podium-pts', 'PTS'));
+            scoreRow.appendChild(el('span', 'podium-pts', 'pts'));
             inner.appendChild(scoreRow);
+            // The latest change belongs with the score it changed.
+            inner.appendChild(el('div', 'podium-delta delta-chip' + deltaClass(team), deltaText(team)));
 
             const boxes = el('div', 'podium-boxes');
-            boxes.appendChild(buildBoxTally('tournament-assets/icon-alarm.png', 'Alarm Boxes', team.alarmLockBoxCount));
-            boxes.appendChild(buildBoxTally('tournament-assets/icon-blackbox.png', 'Blackboxes', team.blackBoxCount));
+            boxes.appendChild(el('div', 'podium-boxes-label', 'Extracted'));
+            const tallies = el('div', 'podium-tallies');
+            tallies.appendChild(buildBoxTally('tournament-assets/icon-alarm.png', team.alarmLockBoxCount, 'alarm box', 'alarm boxes'));
+            tallies.appendChild(buildBoxTally('tournament-assets/icon-blackbox.png', team.blackBoxCount, 'blackbox', 'blackboxes'));
+            boxes.appendChild(tallies);
             inner.appendChild(boxes);
-
-            const cta = el('button', 'podium-cta', 'TEAM DETAILS');
-            cta.setAttribute('type', 'button');
-            cta.addEventListener('click', () => openTeam(team.teamName));
-            inner.appendChild(cta);
 
             card.appendChild(inner);
             return card;
         }
 
         // ── leaderboard rows ──
-        function buildRow(team, roster) {
+        function buildRow(team) {
             const wrap = el('div', 'lb-wrap');
 
             const row = el('button', 'lb-row');
             row.setAttribute('type', 'button');
             row.setAttribute('aria-expanded', String(expandedTeam === team.teamName));
 
-            // Before the start there is no standing to rank, so the roster stays unmedalled —
-            // gold/silver/bronze on an alphabetical list would read as a podium.
             const edge = el('span', 'edge');
-            if (!roster && team.position === 1) edge.style.background = 'var(--gold)';
-            else if (!roster && team.position === 2) edge.style.background = 'var(--silver)';
-            else if (!roster && team.position === 3) edge.style.background = 'var(--bronze)';
+            if (team.position === 1) edge.style.background = 'var(--gold)';
+            else if (team.position === 2) edge.style.background = 'var(--silver)';
+            else if (team.position === 3) edge.style.background = 'var(--bronze)';
             else edge.style.display = 'none';
             row.appendChild(edge);
 
             if (flashUntil[team.teamName] > Date.now()) row.appendChild(el('span', 'sweep'));
 
-            row.appendChild(el('span', 'lb-rank tnum' + (roster ? ' rest' : rankSuffix(team.position)),
-                String(team.position).padStart(2, '0')));
+            row.appendChild(el('span', 'lb-rank tnum' + rankSuffix(team.position), String(team.position).padStart(2, '0')));
 
-            if (!roster) {
+            {
                 // Movement indicator — arrow plus a screen-reader sentence.
                 const move = el('span', 'lb-move lb-col-hide tnum');
                 const d = team.positionDelta;
-                if (d > 0) { move.classList.add('up'); move.textContent = '↑' + d; move.setAttribute('aria-label', 'Moved up ' + d + ' positions'); }
-                else if (d < 0) { move.classList.add('down'); move.textContent = '↓' + Math.abs(d); move.setAttribute('aria-label', 'Moved down ' + Math.abs(d) + ' positions'); }
-                else { move.textContent = '—'; move.setAttribute('aria-label', 'Position unchanged'); }
+                if (d !== 0) {
+                    move.classList.add(d > 0 ? 'up' : 'down');
+                    move.appendChild(triangleIcon(d > 0));
+                    move.appendChild(el('span', null, String(Math.abs(d))));
+                    move.setAttribute('aria-label', (d > 0 ? 'Moved up ' : 'Moved down ') + Math.abs(d) + ' positions');
+                } else {
+                    move.appendChild(el('span', 'lb-move-none'));
+                    move.setAttribute('aria-label', 'Position unchanged');
+                }
                 move.setAttribute('title', "Position change since the last leaderboard recalculation (own or opponents' extractions)");
                 row.appendChild(move);
             }
 
             const teamCell = el('span', 'lb-team');
             teamCell.appendChild(el('span', 'lb-team-name', team.teamName));
-            teamCell.appendChild(el('span', 'lb-members', membersPlainText(team.members)));
+            teamCell.appendChild(membersList(team.members, 'lb-members'));
             row.appendChild(teamCell);
 
-            if (!roster) {
+            {
                 row.appendChild(el('span', 'lb-count lb-col-hide lb-col-mobile-hide tnum', '×' + team.alarmLockBoxCount));
                 row.appendChild(el('span', 'lb-count lb-col-hide lb-col-mobile-hide tnum', '×' + team.blackBoxCount));
                 row.appendChild(el('span', 'lb-score lb-col-hide tnum', String(team.score)));
@@ -1039,11 +1048,13 @@
                 row.appendChild(el('span', 'lb-ago lb-col-hide lb-col-mobile-hide', relativeTime(team.lastExtractionAt)));
             }
 
-            row.appendChild(el('span', 'lb-detail lb-col-hide lb-col-mobile-hide',
-                expandedTeam === team.teamName ? 'CLOSE' : 'DETAILS'));
+            const chevron = el('span', 'lb-detail lb-col-mobile-hide');
+            chevron.appendChild(chevronIcon());
+            row.appendChild(chevron);
 
             row.addEventListener('click', () => {
                 expandedTeam = expandedTeam === team.teamName ? null : team.teamName;
+                justOpened = expandedTeam !== null;
                 renderAll();
             });
             wrap.appendChild(row);
@@ -1054,8 +1065,9 @@
 
         // Expanded row: the team's three participants and their channels, if provided.
         function buildDetails(team) {
-            const panel = el('div', 'lb-details');
-            panel.appendChild(el('div', 'lb-details-kicker', 'PARTICIPANTS'));
+            const panel = el('div', 'lb-details' + (justOpened ? ' opening' : ''));
+            justOpened = false;
+            panel.appendChild(el('div', 'lb-details-kicker', 'Players'));
 
             const grid = el('div', 'roster-grid');
             (team.members || []).forEach(member => {
@@ -1080,26 +1092,12 @@
                     channel.appendChild(el('span', null, member.streamUrl.replace(/^https?:\/\/(www\.)?/i, '')));
                     card.appendChild(channel);
                 } else {
-                    card.appendChild(el('span', 'roster-none', 'NO CHANNEL PROVIDED'));
+                    card.appendChild(el('span', 'roster-none', 'No channel provided'));
                 }
                 grid.appendChild(card);
             });
             panel.appendChild(grid);
             return panel;
-        }
-
-        // Expand a team from a podium card and bring its row into view.
-        function openTeam(teamName) {
-            expandedTeam = teamName;
-            renderAll();
-            const rows = document.querySelectorAll('#lb-body .lb-row');
-            for (const row of rows) {
-                const label = row.querySelector('.lb-team-name');
-                if (label && label.textContent === teamName) {
-                    row.scrollIntoView({ block: 'center', behavior: 'smooth' });
-                    break;
-                }
-            }
         }
 
         function matchesQuery(team) {
@@ -1116,66 +1114,41 @@
             const teams = Array.isArray(data.teams) ? data.teams.slice() : [];
             teams.sort((a, b) => a.position - b.position);
 
-            const isUpcoming = data.state === 'Upcoming';
-            const isLive = data.state === 'Live';
-            const isFinished = data.state === 'Finished';
-
-            // header
-            const dot = document.getElementById('status-dot');
-            const headerState = document.getElementById('header-state');
-            dot.className = 'status-dot' + (isLive ? ' live' : isFinished ? ' finished' : '');
-            headerState.className = 'header-state' + (isLive ? ' live' : isFinished ? ' finished' : '');
-            headerState.textContent = isUpcoming ? 'STARTS SOON' : isLive ? 'LIVE' : 'FINAL RESULTS';
-
-            // hero tagline + stat strip
-            const teamCount = teams.length;
-            const playerCount = teams.reduce((sum, t) => sum + (t.members ? t.members.length : 0), 0);
-            const perTeam = teamCount > 0 ? Math.round(playerCount / teamCount) : 0;
             const start = parseUtc(data.startTime);
             const end = parseUtc(data.endTime);
-            const hours = start && end ? Math.round((end.getTime() - start.getTime()) / 3600000) : null;
 
+            // stat strip
+            const teamCount = teams.length;
+            const playerCount = teams.reduce((sum, t) => sum + (t.members ? t.members.length : 0), 0);
+            const perTeam = teamCount ? Math.round(playerCount / teamCount) : 0;
+            const hours = start && end ? Math.round((end.getTime() - start.getTime()) / 3600000) : null;
             document.getElementById('stat-teams').textContent = teamCount;
             document.getElementById('stat-players').textContent = playerCount;
-            document.getElementById('stat-players-label').textContent =
-                perTeam > 0 ? 'PLAYERS · ' + perTeam + ' PER TEAM' : 'PLAYERS';
-            document.getElementById('stat-duration').textContent = hours ? hours + 'H' : '—';
-            // Before any roster is published, counts of zero would read as "nobody entered".
-            document.getElementById('hero-tagline').textContent = teamCount === 0
-                ? 'SAND EXTRACTION TOURNAMENT · ONE $10,000 WINNER'
-                : teamCount + ' TEAMS. ' + playerCount + ' PLAYERS. ' + (hours ? hours + ' HOURS. ' : '') + 'ONE $10,000 WINNER.';
+            document.getElementById('stat-players-label').textContent = perTeam > 0 ? 'Players, ' + perTeam + ' per team' : 'Players';
+            document.getElementById('stat-duration').textContent = hours || '—';
 
-            // hero state block
-            const block = document.getElementById('hero-state-block');
-            if (isFinished) {
-                block.textContent = '';
-                block.appendChild(buildChampion(teams[0]));
-                document.getElementById('header-timer').textContent = '';
-            } else {
-                renderCountdown(); // (re)builds countdown structure
-            }
+            // hero countdown + leaders on the rail
+            renderCountdown();
+            const railList = document.getElementById('rail-list');
+            railList.textContent = '';
+            teams.slice(0, 3).forEach(t => {
+                const item = el('li');
+                item.appendChild(el('span', 'rl-rank tnum r' + t.position, String(t.position).padStart(2, '0')));
+                item.appendChild(el('span', 'rl-name', t.teamName));
+                item.appendChild(el('span', 'rl-score tnum', String(t.score)));
+                railList.appendChild(item);
+            });
 
             // podium
             const podium = document.getElementById('podium');
             const podiumGrid = document.getElementById('podium-grid');
-            if (isUpcoming || teams.length === 0) {
-                podium.classList.add('hidden');
-            } else {
-                podium.classList.remove('hidden');
-                document.getElementById('podium-title').textContent = isFinished ? 'FINAL PODIUM' : 'CURRENT STANDINGS';
-                document.getElementById('podium-note').textContent = isFinished ? 'VERIFIED RESULTS' : 'RECALCULATED AFTER EVERY EXTRACTION';
+            podium.classList.toggle('hidden', teams.length === 0);
+            if (teams.length) {
                 podiumGrid.textContent = '';
                 teams.slice(0, 3).forEach(t => podiumGrid.appendChild(buildPodiumCard(t)));
             }
 
             // leaderboard
-            document.getElementById('lb-title').textContent =
-                isUpcoming ? 'REGISTERED TEAMS' : isFinished ? 'FINAL LEADERBOARD' : 'LIVE LEADERBOARD';
-            document.getElementById('hero-cta').textContent =
-                isUpcoming ? 'VIEW REGISTERED TEAMS' : isFinished ? 'VIEW FINAL RESULTS' : 'VIEW LIVE LEADERBOARD';
-            const lb = document.getElementById('lb');
-            lb.classList.toggle('roster', isUpcoming);
-
             const visible = teams.filter(matchesQuery);
             const body = document.getElementById('lb-body');
             body.textContent = '';
@@ -1184,18 +1157,19 @@
             } else if (visible.length === 0) {
                 body.appendChild(el('div', 'lb-empty', 'No team or player matches “' + query + '”'));
             } else {
-                visible.forEach(t => body.appendChild(buildRow(t, isUpcoming)));
+                visible.forEach(t => body.appendChild(buildRow(t)));
             }
 
-            // footer status
-            const status = document.getElementById('footer-status');
-            if (hasError) {
-                status.className = 'footer-status error';
-                status.textContent = 'Live connection lost — showing the latest confirmed data';
-            } else {
-                status.className = 'footer-status';
-                status.textContent = 'Scores update after team extractions · Last server update ' + new Date().toLocaleTimeString();
-            }
+            setConnection(!hasError);
+        }
+
+        // Header state: "Live" while polls succeed; "Reconnecting" while they fail and the page keeps
+        // showing the last confirmed data.
+        function setConnection(ok, text) {
+            document.getElementById('header-live').classList.toggle('offline', !ok);
+            document.getElementById('status-dot').className = 'status-dot' + (ok ? ' live' : '');
+            document.getElementById('header-state').textContent = text || (ok ? 'Live' : 'Reconnecting');
+            document.getElementById('header-state').title = ok ? '' : 'Live connection lost. Showing the latest confirmed data.';
         }
 
         // Flag teams whose score moved since the previous poll, so their row sweeps once.
@@ -1223,9 +1197,7 @@
                 hasError = true;
                 // Keep last good render; only note the error.
                 if (!lastData) {
-                    const status = document.getElementById('footer-status');
-                    status.className = 'footer-status error';
-                    status.textContent = 'Unable to load leaderboard';
+                    setConnection(false, 'Unable to load the leaderboard');
                     return;
                 }
             }
@@ -1247,6 +1219,206 @@
                 });
             }, { rootMargin: '0px 0px -12% 0px', threshold: .08 });
             targets.forEach(node => observer.observe(node));
+        })();
+
+        // ── hero video: pause control, no autoplay under reduced motion, paused while off screen ──
+        (function heroVideo() {
+            const video = document.getElementById('hero-video');
+            const button = document.getElementById('hero-pause');
+            const PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+            const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>';
+            let held = reducedMotion.matches;   // paused by the viewer (or their motion setting)
+            function sync() {
+                button.innerHTML = video.paused ? PLAY : PAUSE;
+                button.setAttribute('aria-label', video.paused ? 'Play background video' : 'Pause background video');
+            }
+            if (held) video.pause();
+            button.addEventListener('click', () => {
+                held = !video.paused;
+                if (held) video.pause(); else video.play().catch(() => {});
+            });
+            video.addEventListener('play', sync);
+            video.addEventListener('pause', sync);
+            sync();
+            if ('IntersectionObserver' in window) {
+                new IntersectionObserver(([entry]) => {
+                    if (held) return;
+                    if (entry.isIntersecting) video.play().catch(() => {}); else video.pause();
+                }).observe(video);
+            }
+        })();
+
+        // ── closing band: the image as a dark line halftone, true colour inside a lens at the pointer ──
+        // Plain WebGL, one full-screen triangle. Drawn only while the band is on screen; one static
+        // frame under reduced motion; without WebGL the plain image stays.
+        (function closingShader() {
+            const img = document.getElementById('closing-media');
+            const section = img && img.closest('.closing');
+            if (!section) return;
+            const canvas = document.createElement('canvas');
+            canvas.className = 'closing-shader';
+            canvas.setAttribute('aria-hidden', 'true');
+            const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
+            if (!gl) return;
+
+            const VERT = 'attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }';
+            const FRAG = `
+                precision highp float;
+                uniform sampler2D uImg;
+                uniform vec2 uRes, uImgRes, uMouse;
+                uniform float uTime, uRadius, uDpr;
+
+                // object-fit: cover, object-position: 62% 50%
+                vec3 photo(vec2 p) {
+                    vec2 uv = p / uRes;
+                    float rc = uRes.x / uRes.y, ri = uImgRes.x / uImgRes.y;
+                    vec2 s = rc > ri ? vec2(1.0, ri / rc) : vec2(rc / ri, 1.0);
+                    uv = uv * s + (1.0 - s) * vec2(0.62, 0.5);
+                    return texture2D(uImg, clamp(uv, 0.0, 1.0)).rgb;
+                }
+
+                void main() {
+                    vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
+
+                    // Line screen at 45 degrees, to match the page's hatching and square shapes. Nearly
+                    // monochrome: lines in the page's dark colour on a lighter shade of it, thicker where
+                    // the image is darker, with a slow wave running along them. Colour only in the lens.
+                    float cell = 8.0 * uDpr;
+                    float c = 0.7071;
+                    vec2 g = vec2(c * (p.x - p.y), c * (p.x + p.y));   // x along the lines, y across
+                    float row = floor(g.y / cell);
+                    float cy = (row + 0.5) * cell;
+                    vec3 src = photo(vec2(c * (g.x + cy), c * (cy - g.x)));
+                    float lum = dot(src, vec3(0.299, 0.587, 0.114));
+                    float breathe = 0.07 * sin(uTime * 1.1 + g.x / (cell * 7.0) + row * 0.35);
+                    float t = clamp((1.0 - lum) * 0.86 + breathe, 0.05, 0.92);
+                    float d = abs(fract(g.y / cell) - 0.5);
+                    float aa = 1.2 / cell;
+                    float dotMask = 1.0 - smoothstep(t * 0.5 - aa, t * 0.5 + aa, d);
+                    vec3 paper = mix(vec3(0.10, 0.11, 0.12), vec3(0.33, 0.34, 0.35), smoothstep(0.1, 0.85, lum));
+                    vec3 tone = mix(paper, vec3(0.035, 0.04, 0.047), dotMask);
+                    // Darkened evenly over the whole band (the lens below stays at full colour).
+                    tone = mix(tone, vec3(0.03, 0.035, 0.04), 0.62);
+
+                    // Lens: true colour inside, a wobbling rim and a liquid ripple near the edge.
+                    vec2 dv = p - uMouse;
+                    float dist = length(dv);
+                    float wob = 12.0 * uDpr * sin(atan(dv.y, dv.x) * 5.0 + uTime * 1.6);
+                    float k = 1.0 - smoothstep(uRadius * 0.6, uRadius, dist + wob);
+                    float rim = smoothstep(uRadius * 0.35, uRadius * 0.85, dist) * k;
+                    vec2 dir = dist > 0.0 ? dv / dist : vec2(0.0);
+                    vec3 col = photo(p - dir * rim * 16.0 * uDpr * sin(dist * 0.05 / uDpr - uTime * 3.0));
+                    gl_FragColor = vec4(mix(tone, col, k), 1.0);
+                }`;
+
+            function shader(type, src) {
+                const sh = gl.createShader(type);
+                gl.shaderSource(sh, src);
+                gl.compileShader(sh);
+                return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null;
+            }
+            const vs = shader(gl.VERTEX_SHADER, VERT);
+            const fs = shader(gl.FRAGMENT_SHADER, FRAG);
+            if (!vs || !fs) return;
+            const prog = gl.createProgram();
+            gl.attachShader(prog, vs);
+            gl.attachShader(prog, fs);
+            gl.linkProgram(prog);
+            if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+            gl.useProgram(prog);
+
+            gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+            const loc = gl.getAttribLocation(prog, 'p');
+            gl.enableVertexAttribArray(loc);
+            gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+            const u = name => gl.getUniformLocation(prog, name);
+            const uRes = u('uRes'), uImgRes = u('uImgRes'), uMouse = u('uMouse');
+            const uTime = u('uTime'), uRadius = u('uRadius'), uDpr = u('uDpr');
+
+            let ready = false, visible = false, frame = 0, dpr = 1;
+            const mouse = { x: 0, y: 0 }, target = { x: 0, y: 0 };
+            let radius = 0, lastPointer = -1e9;
+
+            function resize() {
+                dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+                canvas.width = Math.round(section.clientWidth * dpr);
+                canvas.height = Math.round(section.clientHeight * dpr);
+                gl.viewport(0, 0, canvas.width, canvas.height);
+            }
+
+            function draw(now) {
+                const t = now / 1000;
+                const idle = now - lastPointer > 2500;
+                if (idle) {
+                    // No pointer: the lens drifts on its own over the right half of the image.
+                    target.x = canvas.width * (0.68 + 0.16 * Math.sin(t * 0.37));
+                    target.y = canvas.height * (0.5 + 0.22 * Math.sin(t * 0.53 + 1.2));
+                }
+                const goal = Math.min(canvas.width, canvas.height) * (idle ? 0.3 : 0.38);
+                if (reducedMotion.matches) {
+                    // Single still frame: the lens at full size, where it is, without easing in.
+                    mouse.x = target.x; mouse.y = target.y; radius = goal;
+                } else {
+                    mouse.x += (target.x - mouse.x) * 0.08;
+                    mouse.y += (target.y - mouse.y) * 0.08;
+                    radius += (goal - radius) * 0.06;
+                }
+                gl.uniform2f(uRes, canvas.width, canvas.height);
+                gl.uniform2f(uMouse, mouse.x, mouse.y);
+                gl.uniform1f(uTime, t);
+                gl.uniform1f(uRadius, radius);
+                gl.uniform1f(uDpr, dpr);
+                gl.drawArrays(gl.TRIANGLES, 0, 3);
+            }
+
+            function loop(now) {
+                frame = 0;
+                if (!visible) return;
+                draw(now);
+                frame = requestAnimationFrame(loop);
+            }
+
+            function start() {
+                if (!ready) return;
+                if (reducedMotion.matches) { draw(4000); return; }
+                if (visible && !frame) frame = requestAnimationFrame(loop);
+            }
+
+            function init() {
+                const tex = gl.createTexture();
+                gl.bindTexture(gl.TEXTURE_2D, tex);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+                gl.uniform2f(uImgRes, img.naturalWidth, img.naturalHeight);
+                img.after(canvas);
+                resize();
+                mouse.x = target.x = canvas.width * 0.7;
+                mouse.y = target.y = canvas.height * 0.5;
+                ready = true;
+                start();
+            }
+
+            section.addEventListener('pointermove', event => {
+                const box = section.getBoundingClientRect();
+                target.x = (event.clientX - box.left) * dpr;
+                target.y = (event.clientY - box.top) * dpr;
+                lastPointer = performance.now();
+                if (reducedMotion.matches && ready) { mouse.x = target.x; mouse.y = target.y; draw(4000); }
+            });
+            window.addEventListener('resize', () => { if (ready) { resize(); if (reducedMotion.matches) draw(4000); } });
+
+            new IntersectionObserver(([entry]) => {
+                visible = entry.isIntersecting;
+                if (visible && !ready) {
+                    img.loading = 'eager';
+                    (img.complete && img.naturalWidth ? Promise.resolve() : img.decode()).then(init, () => {});
+                }
+                start();
+            }, { rootMargin: '200px 0px' }).observe(section);
         })();
 
         document.getElementById('lb-search').addEventListener('input', event => {

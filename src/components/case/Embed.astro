@@ -1,6 +1,9 @@
 ---
 // A live page inside the case study, with a link to open it on its own.
 // Give `height` (e.g. "86vh") for a page meant to be scrolled inside the frame; otherwise `ratio` is used.
+// `handoff` (same-origin pages only): no second scrollbar. Once the frame is fully on screen it sticks,
+// and the page's own scroll moves the site inside it; at the site's end the page carries on. On touch
+// screens the frame keeps its own scroll at `height`.
 import Icon from '../Icon.astro';
 import { isExternal, url } from '../../lib/site';
 
@@ -12,19 +15,121 @@ interface Props {
     height?: string;
     size?: 'wide' | 'page';
     openLabel?: string;
+    handoff?: boolean;
 }
 
-const { src, title, caption, ratio = '16 / 10', height, size = 'wide', openLabel = 'Open full screen' } = Astro.props;
+const { src, title, caption, ratio = '16 / 10', height, size = 'wide', openLabel = 'Open full screen', handoff = false } = Astro.props;
 const href = isExternal(src) ? src : url(src);
 const frameStyle = height ? `height: ${height}` : `aspect-ratio: ${ratio}`;
+const sizeClass = size === 'page' ? 'fig-page' : 'fig-wide';
 ---
 
-<figure class:list={['fig', size === 'page' ? 'fig-page' : 'fig-wide', 'embed']}>
-    <div class="embed-bar">
-        <span class="embed-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="embed-title">{title}</span>
-        <a href={href} target="_blank" rel="noopener">{openLabel} <Icon name="external" size={14} /></a>
+{handoff ? (
+    <div class:list={['fig', sizeClass, 'embed-handoff']} data-embed-handoff>
+        <figure class="embed embed-sticky">
+            <div class="embed-bar">
+                <span class="embed-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="embed-title">{title}</span>
+                <a href={href} target="_blank" rel="noopener">{openLabel} <Icon name="external" size={14} /></a>
+            </div>
+            <iframe src={href} title={title} style={frameStyle}></iframe>
+        </figure>
+        {caption && <p class="embed-caption">{caption}</p>}
     </div>
-    <iframe src={href} title={title} loading="lazy" style={frameStyle}></iframe>
-    {caption && <figcaption>{caption}</figcaption>}
-</figure>
+) : (
+    <figure class:list={['fig', sizeClass, 'embed']}>
+        <div class="embed-bar">
+            <span class="embed-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="embed-title">{title}</span>
+            <a href={href} target="_blank" rel="noopener">{openLabel} <Icon name="external" size={14} /></a>
+        </div>
+        <iframe src={href} title={title} loading="lazy" style={frameStyle}></iframe>
+        {caption && <figcaption>{caption}</figcaption>}
+    </figure>
+)}
+
+<script>
+    // Scroll handoff: the wrapper is as tall as the frame plus the site's scrollable length, the frame
+    // sticks inside it, and the page's scroll position within that range is mirrored into the frame.
+    // Nothing hijacks the page scroll: wheel over the frame is passed up to the page, and in-site jumps
+    // (anchor links) move the page to match.
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+    document.querySelectorAll<HTMLElement>('[data-embed-handoff]').forEach((wrap) => {
+        if (!fine.matches) return;
+        const fig = wrap.querySelector<HTMLElement>('.embed-sticky')!;
+        const bar = wrap.querySelector<HTMLElement>('.embed-bar')!;
+        const frame = wrap.querySelector<HTMLIFrameElement>('iframe')!;
+        let win: Window | null = null;
+        let doc: Document | null = null;
+        let range = 0;
+        let ownScrollAt = 0;      // when we last scrolled the frame ourselves
+        let frameQueued = 0;
+        let wheelTarget: number | null = null;
+        let wheelFrame = 0;
+
+        const stickyTop = () => parseFloat(getComputedStyle(fig).top) || 0;
+        const instant = (top: number) => window.scrollTo({ top, behavior: 'instant' as ScrollBehavior });
+
+        function layout() {
+            if (!doc) return;
+            const top = stickyTop();
+            const figHeight = Math.max(480, window.innerHeight - top - 16);
+            frame.style.height = `${figHeight - bar.offsetHeight - 2}px`;
+            range = Math.max(0, doc.documentElement.scrollHeight - frame.clientHeight);
+            wrap.style.height = `${fig.offsetHeight + range}px`;
+            sync();
+        }
+
+        function sync() {
+            frameQueued = 0;
+            if (!win) return;
+            const y = Math.min(range, Math.max(0, stickyTop() - wrap.getBoundingClientRect().top));
+            if (Math.abs(y - win.scrollY) > 0.5) {
+                ownScrollAt = performance.now();
+                win.scrollTo(0, y);
+            }
+        }
+
+        // Wheel over the frame: eased page scroll, so it feels like the page's own.
+        function wheelStep() {
+            if (wheelTarget === null) { wheelFrame = 0; return; }
+            const diff = wheelTarget - window.scrollY;
+            if (Math.abs(diff) < 0.5) { instant(wheelTarget); wheelTarget = null; wheelFrame = 0; return; }
+            instant(window.scrollY + diff * 0.22);
+            wheelFrame = requestAnimationFrame(wheelStep);
+        }
+
+        function attach() {
+            try { win = frame.contentWindow; doc = frame.contentDocument; } catch { return; }
+            if (!win || !doc || !doc.body) return;
+            doc.documentElement.style.overflow = 'hidden';
+
+            win.addEventListener('wheel', (event) => {
+                if (event.ctrlKey) return;  // pinch zoom
+                event.preventDefault();
+                const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
+                const max = document.documentElement.scrollHeight - window.innerHeight;
+                wheelTarget = Math.min(max, Math.max(0, (wheelTarget ?? window.scrollY) + event.deltaY * unit));
+                if (!wheelFrame) wheelFrame = requestAnimationFrame(wheelStep);
+            }, { passive: false });
+
+            win.addEventListener('scroll', () => {
+                if (performance.now() - ownScrollAt < 120) return;
+                // The site moved itself (an anchor link): bring the page to the same point.
+                wheelTarget = null;
+                instant(window.scrollY + wrap.getBoundingClientRect().top - stickyTop() + win!.scrollY);
+            });
+
+            new ResizeObserver(layout).observe(doc.body);
+            layout();
+        }
+
+        frame.addEventListener('load', attach);
+        if (frame.contentDocument?.readyState === 'complete' && frame.contentDocument.URL !== 'about:blank') attach();
+        window.addEventListener('scroll', () => { if (!frameQueued) frameQueued = requestAnimationFrame(sync); }, { passive: true });
+        window.addEventListener('resize', layout);
+        // A wheel on the page itself takes over from any eased scroll still running.
+        window.addEventListener('wheel', () => { wheelTarget = null; }, { passive: true });
+    });
+</script>

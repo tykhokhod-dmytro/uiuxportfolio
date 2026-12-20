@@ -22,13 +22,13 @@ import Embed from '../../components/case/Embed.astro';
 import Figure from '../../components/case/Figure.astro';
 import Gallery from '../../components/case/Gallery.astro';
 
-import upcoming from '../../assets/projects/sand-tournament/upcoming-hero.webp';
-import finished from '../../assets/projects/sand-tournament/finished-hero.webp';
+import standings from '../../assets/projects/sand-tournament/standings.webp';
 import expanded from '../../assets/projects/sand-tournament/leaderboard-expanded.webp';
 import scoring from '../../assets/projects/sand-tournament/scoring.webp';
+import closing from '../../assets/projects/sand-tournament/closing.webp';
 import mobileLive from '../../assets/projects/sand-tournament/mobile-live.webp';
+import mobileStandings from '../../assets/projects/sand-tournament/mobile-standings.webp';
 import mobileBoard from '../../assets/projects/sand-tournament/mobile-leaderboard.webp';
-import mobileFinished from '../../assets/projects/sand-tournament/mobile-finished.webp';
 
 ## How scoring worked
 
@@ -39,7 +39,7 @@ import mobileFinished from '../../assets/projects/sand-tournament/mobile-finishe
 
 ## Try the site
 
-The site below runs on simulated data with invented names. The switch in the bottom-left corner shows it before, during and after the event. I built it with AI-assisted development to fit the deadline.
+The site below runs on simulated data with invented names, in its live state. Scroll the page to move through it. I built it with AI-assisted development to fit the deadline.
 
 <Embed
     src="demos/sand-tournament/index.html"
@@ -47,27 +47,24 @@ The site below runs on simulated data with invented names. The switch in the bot
     size="page"
     height="min(86vh, 960px)"
     openLabel="Open full screen"
+    handoff
 />
 
 ## Screens
 
-<Gallery
-    columns={2}
-    images={[
-        { src: upcoming, alt: 'Before the start: countdown and prize', caption: 'Before the start' },
-        { src: finished, alt: 'After the end: the winning team and their score', caption: 'Final results' },
-    ]}
-/>
+<Figure src={standings} alt="Current standings: the top three teams with players, score, latest change and extracted boxes" caption="Current standings" />
 
 <Figure src={expanded} alt="Live leaderboard with one team opened to show its three players and their Twitch channels" caption="Live leaderboard, one team opened" />
 
 <Figure src={scoring} alt="How scoring works: point values, four steps and a warning that the score can go down" caption="How scoring works" />
 
+<Figure src={closing} alt="Closing section: the key art as a line halftone with a full-colour lens under the pointer" caption="Closing section, the art turns to full colour under the pointer" />
+
 <Gallery
     columns={3}
     images={[
         { src: mobileLive, alt: 'Live state on a phone', caption: 'Mobile, live' },
+        { src: mobileStandings, alt: 'Current standings on a phone', caption: 'Mobile, standings' },
         { src: mobileBoard, alt: 'Leaderboard on a phone', caption: 'Mobile, leaderboard' },
-        { src: mobileFinished, alt: 'Final results on a phone', caption: 'Mobile, results' },
     ]}
 />
