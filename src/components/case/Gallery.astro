@@ -5,7 +5,7 @@ import type { ImageMetadata } from 'astro';
 // A row of images, e.g. mobile screens side by side.
 interface Props {
     images: { src: ImageMetadata; alt: string; caption?: string }[];
-    columns?: 2 | 3 | 4;
+    columns?: 2 | 3 | 4 | 5;
     caption?: string;
 }
 

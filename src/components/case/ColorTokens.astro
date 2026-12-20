@@ -1,0 +1,38 @@
+---
+// Colour tokens as gradient swatches with their names and stops.
+interface Token {
+    name: string;
+    stops: string[];
+    // Wide swatches take two columns.
+    wide?: boolean;
+    angle?: number;
+}
+
+interface Props {
+    tokens: Token[];
+    note?: string;
+}
+
+const { tokens, note } = Astro.props;
+---
+
+<figure class="fig fig-page color-board">
+    <ul class="color-grid">
+        {
+            tokens.map((token) => (
+                <li
+                    class:list={['color-swatch', { 'color-swatch-wide': token.wide }]}
+                    style={`background: linear-gradient(${token.angle ?? 180}deg, ${token.stops.join(', ')})`}
+                >
+                    <span class="color-name">{token.name}</span>
+                    <span class="color-stops">
+                        {token.stops.map((stop) => (
+                            <code>{stop}</code>
+                        ))}
+                    </span>
+                </li>
+            ))
+        }
+    </ul>
+    {note && <figcaption>{note}</figcaption>}
+</figure>

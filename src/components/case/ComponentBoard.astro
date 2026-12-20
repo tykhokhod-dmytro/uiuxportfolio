@@ -1,0 +1,39 @@
+---
+// Components grouped on one shared dark board, each in its own cell with a short label,
+// shown at their real size. Cells open large in the viewer.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Tile {
+    src: ImageMetadata;
+    label: string;
+    // Cell colour when the component was drawn on a different background than the board.
+    bg?: string;
+    span?: 1 | 2 | 3 | 4;
+}
+
+interface Props {
+    title: string;
+    tiles: Tile[];
+}
+
+const { title, tiles } = Astro.props;
+// Wide components get wider cells, so nothing has to shrink much.
+const spanFor = (tile: Tile) => tile.span ?? (tile.src.width > 900 ? 4 : tile.src.width > 420 ? 2 : 1);
+---
+
+<figure class="fig fig-page board">
+    <p class="board-title">{title}</p>
+    <div class="board-grid">
+        {
+            tiles.map((tile) => (
+                <div class="board-cell" style={`grid-column: span ${spanFor(tile)};${tile.bg ? ` background: ${tile.bg};` : ''}`}>
+                    <div class="board-art">
+                        <Image src={tile.src} alt={tile.label} data-caption={tile.label} width={tile.src.width} height={tile.src.height} />
+                    </div>
+                    <p class="board-label">{tile.label}</p>
+                </div>
+            ))
+        }
+    </div>
+</figure>

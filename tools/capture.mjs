@@ -70,7 +70,9 @@ try {
             if (!target) throw new Error(`No element for ${shot.selector} on ${shot.url}`);
             const png = await target.screenshot({ fullPage: Boolean(shot.fullPage) && !shot.selector });
             // Stored as lossless-ish WebP: Astro resizes it further for the page.
-            await sharp(png).webp({ quality: 92 }).toFile(shot.out);
+            // WebP stops at 16383px; very long pages can be saved as .png instead.
+            if (shot.out.endsWith('.png')) await sharp(png).png().toFile(shot.out);
+            else await sharp(png).webp({ quality: 92 }).toFile(shot.out);
         }
         console.log('saved', shot.out);
         await page.close();

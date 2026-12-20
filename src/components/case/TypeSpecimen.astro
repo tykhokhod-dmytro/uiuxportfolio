@@ -1,0 +1,65 @@
+---
+// A typography board: each typeface as a large specimen, then its size scale set in the face itself.
+// The fonts load from Google Fonts only on pages that use this block.
+interface Face {
+    family: string;
+    role: string;
+    weights: string;
+    // CSS for the big "Aa", e.g. "700 italic".
+    specimen: string;
+    scale: { size: number; line: number; weight?: number; italic?: boolean }[];
+    sample: string;
+}
+
+interface Props {
+    fontsHref: string;
+    faces: Face[];
+    others?: string;
+}
+
+const { fontsHref, faces, others } = Astro.props;
+---
+
+<link rel="stylesheet" href={fontsHref} />
+
+<figure class="fig fig-page type-board">
+    <div class="type-faces">
+        {
+            faces.map((face) => (
+                <section class="type-face" style={`--family: '${face.family}'`}>
+                    <div class="type-face-head">
+                        <p class="type-role">{face.role}</p>
+                        <h3 class="type-name">{face.family}</h3>
+                        <p class="type-weights">{face.weights}</p>
+                    </div>
+                    <p class="type-aa" style={`font: ${face.specimen} 1em var(--family)`} aria-hidden="true">
+                        Aa
+                    </p>
+                    <p class="type-glyphs" aria-hidden="true">
+                        ABCDEFGHIJKLMNOPQRSTUVWXYZ
+                        <br />
+                        abcdefghijklmnopqrstuvwxyz
+                        <br />
+                        0123456789
+                    </p>
+                    <ol class="type-scale">
+                        {face.scale.map((step) => (
+                            <li>
+                                <span class="type-metric">
+                                    {step.size} / {step.line}
+                                </span>
+                                <span
+                                    class="type-sample"
+                                    style={`font-size: ${step.size}px; line-height: ${step.line}px; font-weight: ${step.weight ?? 700}; font-style: ${step.italic ? 'italic' : 'normal'}`}
+                                >
+                                    {face.sample}
+                                </span>
+                            </li>
+                        ))}
+                    </ol>
+                </section>
+            ))
+        }
+    </div>
+    {others && <p class="type-others">{others}</p>}
+</figure>

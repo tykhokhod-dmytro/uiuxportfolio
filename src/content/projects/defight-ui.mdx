@@ -1,0 +1,349 @@
+---
+title: DeFight Club Game UI
+summary: "Interface and design system for DeFight Club, a browser MMORPG. Two designers, built from scratch in Figma."
+tabs: [game]
+order: 20
+format: showcase
+cover: ../../assets/projects/defight-ui/cover.webp
+coverAlt: DeFight marketplace item page with the item card, price, order book and price chart
+tags: [Game UI, Design system, Browser MMORPG]
+meta:
+  role: Game UI/UX design
+  team: Two designers
+  client: Dappexpert
+  year: 2023 – present
+  platform: Web, browser game
+---
+
+import Figure from '../../components/case/Figure.astro';
+import Gallery from '../../components/case/Gallery.astro';
+
+import TypeSpecimen from '../../components/case/TypeSpecimen.astro';
+import ColorTokens from '../../components/case/ColorTokens.astro';
+import ComponentBoard from '../../components/case/ComponentBoard.astro';
+import dsButtonsMatrix from '../../assets/projects/defight-ui/ds/buttons-matrix.webp';
+import dsIconButtons1 from '../../assets/projects/defight-ui/ds/icon-buttons-1.webp';
+import dsIconButtons2 from '../../assets/projects/defight-ui/ds/icon-buttons-2.webp';
+import dsIconButtons3 from '../../assets/projects/defight-ui/ds/icon-buttons-3.webp';
+import dsIconButtons4 from '../../assets/projects/defight-ui/ds/icon-buttons-4.webp';
+import dsArrowButtons from '../../assets/projects/defight-ui/ds/arrow-buttons.webp';
+import dsWalletButton from '../../assets/projects/defight-ui/ds/wallet-button.webp';
+import dsEquipButtons from '../../assets/projects/defight-ui/ds/equip-buttons.webp';
+import dsItemButtons from '../../assets/projects/defight-ui/ds/item-buttons.webp';
+import dsSteppers from '../../assets/projects/defight-ui/ds/steppers.webp';
+import dsCheckboxes from '../../assets/projects/defight-ui/ds/checkboxes.webp';
+import dsRadios from '../../assets/projects/defight-ui/ds/radios.webp';
+import dsSliders from '../../assets/projects/defight-ui/ds/sliders.webp';
+import dsDropdown from '../../assets/projects/defight-ui/ds/dropdown.webp';
+import dsDropdownLists from '../../assets/projects/defight-ui/ds/dropdown-lists.webp';
+import dsTabsStats from '../../assets/projects/defight-ui/ds/tabs-stats.webp';
+import dsTabsBattles from '../../assets/projects/defight-ui/ds/tabs-battles.webp';
+import dsMarketActions from '../../assets/projects/defight-ui/ds/market-actions.webp';
+import dsNotifications from '../../assets/projects/defight-ui/ds/notifications.webp';
+import dsTooltips from '../../assets/projects/defight-ui/ds/tooltips.webp';
+import dsDurability from '../../assets/projects/defight-ui/ds/durability.webp';
+import dsTimers from '../../assets/projects/defight-ui/ds/timers.webp';
+import dsWeight from '../../assets/projects/defight-ui/ds/weight.webp';
+import dsMarketTimers from '../../assets/projects/defight-ui/ds/market-timers.webp';
+import dsReport from '../../assets/projects/defight-ui/ds/report.webp';
+import dsPortraits from '../../assets/projects/defight-ui/ds/portraits.webp';
+import dsHeroes from '../../assets/projects/defight-ui/ds/heroes.webp';
+import dsPodium from '../../assets/projects/defight-ui/ds/podium.webp';
+import dsCharacterCard from '../../assets/projects/defight-ui/ds/character-card.webp';
+import dsAvatars from '../../assets/projects/defight-ui/ds/avatars.webp';
+import dsRarity from '../../assets/projects/defight-ui/ds/rarity.webp';
+import dsAbilityIcons from '../../assets/projects/defight-ui/ds/ability-icons.webp';
+import dsAbilityFrames from '../../assets/projects/defight-ui/ds/ability-frames.webp';
+import dsRunes from '../../assets/projects/defight-ui/ds/runes.webp';
+import dsItemsA from '../../assets/projects/defight-ui/ds/items-a.webp';
+import dsItemsB from '../../assets/projects/defight-ui/ds/items-b.webp';
+import dsItemsC from '../../assets/projects/defight-ui/ds/items-c.webp';
+import dsItemsD from '../../assets/projects/defight-ui/ds/items-d.webp';
+import dsTroops from '../../assets/projects/defight-ui/ds/troops.webp';
+import dsContextMenu from '../../assets/projects/defight-ui/ds/context-menu.webp';
+import dsFriends from '../../assets/projects/defight-ui/ds/friends.webp';
+import dsLobbyRows from '../../assets/projects/defight-ui/ds/lobby-rows.webp';
+import dsRanking from '../../assets/projects/defight-ui/ds/ranking.webp';
+import dsWorkers from '../../assets/projects/defight-ui/ds/workers.webp';
+import dsRepair from '../../assets/projects/defight-ui/ds/repair.webp';
+import dsResourceButtons from '../../assets/projects/defight-ui/ds/resource-buttons.webp';
+import itemAnatomy from '../../assets/projects/defight-ui/ds-item-anatomy.webp';
+import itemStates from '../../assets/projects/defight-ui/ds-item-states.webp';
+import item1 from '../../assets/projects/defight-ui/item-1.webp';
+import item2 from '../../assets/projects/defight-ui/item-2.webp';
+import item3 from '../../assets/projects/defight-ui/item-3.webp';
+import item4 from '../../assets/projects/defight-ui/item-4.webp';
+import item5 from '../../assets/projects/defight-ui/item-5.webp';
+import item6 from '../../assets/projects/defight-ui/item-6.webp';
+import item7 from '../../assets/projects/defight-ui/item-7.webp';
+import item8 from '../../assets/projects/defight-ui/item-8.webp';
+import item9 from '../../assets/projects/defight-ui/item-9.webp';
+import item10 from '../../assets/projects/defight-ui/item-10.webp';
+import marketBrowse from '../../assets/projects/defight-ui/market-browse.webp';
+import marketItem from '../../assets/projects/defight-ui/market-item.webp';
+import marketBid from '../../assets/projects/defight-ui/market-bid.webp';
+import marketOrders from '../../assets/projects/defight-ui/market-orders.webp';
+import battlesModes from '../../assets/projects/defight-ui/battles-modes.webp';
+import battlesMeme from '../../assets/projects/defight-ui/battles-meme.webp';
+import battlesSeason from '../../assets/projects/defight-ui/battles-season.webp';
+import battlesLobbies from '../../assets/projects/defight-ui/battles-lobbies.webp';
+import inventory from '../../assets/projects/defight-ui/inventory.webp';
+import tavern from '../../assets/projects/defight-ui/tavern.webp';
+import forgeStation from '../../assets/projects/defight-ui/forge-station.webp';
+import forgeSynthesis from '../../assets/projects/defight-ui/forge-synthesis.webp';
+import forgeMass from '../../assets/projects/defight-ui/forge-mass.webp';
+import forgeItem from '../../assets/projects/defight-ui/forge-item.webp';
+import cityCenter from '../../assets/projects/defight-ui/city-center.webp';
+import cityBuilding from '../../assets/projects/defight-ui/city-building.webp';
+import treeBulls from '../../assets/projects/defight-ui/tree-bulls.webp';
+import treeBears from '../../assets/projects/defight-ui/tree-bears.webp';
+import treeNeutral from '../../assets/projects/defight-ui/tree-neutral.webp';
+
+## The project
+
+DeFight Club is a browser MMORPG with PvP battles, a marketplace, crafting and city building. I designed its interface together with one other designer, working with the founder and the developers.
+
+## Design system
+
+We built the design system from scratch: colours, type, and components with a variant for each state. Screens are assembled from these components.
+
+## Typography
+
+<TypeSpecimen
+    fontsHref="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,700;1,500;1,700&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap"
+    faces={[
+        {
+            family: 'Chakra Petch',
+            role: 'Titles',
+            weights: 'Bold, Bold Italic, Medium Italic',
+            specimen: '700 italic',
+            sample: 'Technology Sword',
+            scale: [
+                { size: 40, line: 52, italic: true },
+                { size: 30, line: 39 },
+                { size: 26, line: 34, italic: true },
+                { size: 20, line: 26 },
+                { size: 16, line: 21, italic: true },
+                { size: 14, line: 18 },
+            ],
+        },
+        {
+            family: 'DM Sans',
+            role: 'Body',
+            weights: 'Regular, Medium, Bold, Italic',
+            specimen: '700',
+            sample: 'Requirements and item power',
+            scale: [
+                { size: 24, line: 31 },
+                { size: 20, line: 26 },
+                { size: 18, line: 23, weight: 400 },
+                { size: 16, line: 21, weight: 500 },
+                { size: 14, line: 18, weight: 400 },
+                { size: 12, line: 16, weight: 400 },
+            ],
+        },
+    ]}
+    others="Also in the system: Saira Semi Condensed and Open Sans Condensed."
+/>
+
+## Colours
+
+<ColorTokens
+    tokens={[
+        { name: 'Dark gray', stops: ['#08161F', '#020C15'] },
+        { name: 'Blue', stops: ['#1B4D68', '#0D161E'] },
+        { name: 'Dark blue', stops: ['#091428', '#0A1428'] },
+        { name: 'Grey cool dark', stops: ['#041722', '#01121C'], angle: 135 },
+        { name: 'Light blue', stops: ['#0AC8B9', '#005A82'] },
+        { name: 'Light blue, horizontal', stops: ['#005A82', '#0AC8B9', '#005A82'], angle: 90 },
+        { name: 'Green', stops: ['#00CD94', '#008171'] },
+        { name: 'Red', stops: ['#C6455E', '#71244D'] },
+        { name: 'Dark red', stops: ['#8C2035', '#2E0016'], angle: 135 },
+    ]}
+    note="Gradient tokens. Several also have reversed, diagonal and horizontal versions."
+/>
+
+## Components
+
+<ComponentBoard
+    title="Buttons"
+    tiles={[
+        { src: dsButtonsMatrix, label: "Main buttons: states and variants, big size. The same set exists in medium and small.", bg: '#0c1016' },
+        { src: dsIconButtons1, label: "Icon buttons", bg: '#0c1016' },
+        { src: dsIconButtons2, label: "Icon buttons with a notification dot", bg: '#0c1016' },
+        { src: dsIconButtons3, label: "Small icon buttons", bg: '#0c1016' },
+        { src: dsIconButtons4, label: "Small icon buttons", bg: '#0c1016' },
+        { src: dsArrowButtons, label: "Arrow and slider buttons", bg: '#0c1016' },
+        { src: dsWalletButton, label: "Connect wallet button", bg: '#0c1016' },
+    ]}
+/>
+
+<ComponentBoard
+    title="Controls"
+    tiles={[
+        { src: dsEquipButtons, label: 'Equip and unlock buttons' },
+        { src: dsItemButtons, label: 'Item actions' },
+        { src: dsResourceButtons, label: 'Buttons with a cost' },
+        { src: dsDropdown, label: 'Dropdown', bg: '#0c1015' },
+        { src: dsDropdownLists, label: 'Dropdown lists', bg: '#0c1015' },
+        { src: dsSliders, label: 'Sliders' },
+        { src: dsRadios, label: 'Radio buttons' },
+        { src: dsSteppers, label: 'Steppers', bg: '#0c1015' },
+        { src: dsCheckboxes, label: 'Checkboxes', bg: '#0c1015' },
+        { src: dsTabsBattles, label: 'Tabs', bg: '#040b17' },
+        { src: dsTabsStats, label: 'Segmented control', bg: '#040b17' },
+        { src: dsMarketActions, label: 'Marketplace actions' },
+    ]}
+/>
+
+<ComponentBoard
+    title="Feedback and status"
+    tiles={[
+        { src: dsReport, label: 'Report form' },
+        { src: dsTooltips, label: 'Tooltips' },
+        { src: dsWeight, label: 'Inventory weight' },
+        { src: dsNotifications, label: 'Notifications', bg: '#040b17' },
+        { src: dsTimers, label: 'Timers and progress' },
+        { src: dsDurability, label: 'Durability' },
+        { src: dsMarketTimers, label: 'Sale and auction timers' },
+    ]}
+/>
+
+<ComponentBoard
+    title="Characters"
+    tiles={[
+        { src: dsPortraits, label: 'Battle portraits' },
+        { src: dsHeroes, label: 'Hero cards by rarity' },
+        { src: dsPodium, label: 'Top three' },
+        { src: dsAvatars, label: 'Avatars', bg: '#040b17' },
+        { src: dsRarity, label: 'Rarity labels' },
+        { src: dsCharacterCard, label: 'Character card' },
+    ]}
+/>
+
+<ComponentBoard
+    title="Icons and items"
+    tiles={[
+        { src: dsAbilityIcons, label: 'Ability icons' },
+        { src: dsAbilityFrames, label: 'Ability slots' },
+        { src: dsRunes, label: 'Icon set' },
+        { src: dsTroops, label: 'Troop cards' },
+        { src: dsItemsA, label: 'Item icons' },
+        { src: dsItemsB, label: 'Item icons' },
+        { src: dsItemsC, label: 'Item icons' },
+        { src: dsItemsD, label: 'Boxes' },
+    ]}
+/>
+
+<ComponentBoard
+    title="Social and lists"
+    tiles={[
+        { src: dsContextMenu, label: 'Player context menu' },
+        { src: dsRanking, label: 'Ranking rows', bg: '#020c17' },
+        { src: dsWorkers, label: 'Building bonuses' },
+        { src: dsRepair, label: 'Repair station' },
+        { src: dsLobbyRows, label: 'Lobby rows' },
+        { src: dsFriends, label: 'Friends list' },
+    ]}
+/>
+
+## Item cards
+
+All items use one card component. The header and footer change with the state of the item (default, broken, disabled, charged), the background with its quality, from Normal to Divine.
+
+<Figure src={itemAnatomy} alt="Item card anatomy: header and footer states, quality levels, item types and rarity backgrounds" size="page" caption="Item card parts" />
+
+<Figure src={itemStates} alt="The weapon card in default, charged and disabled states" size="page" caption="Weapon card: default, charged, disabled" />
+
+<Gallery
+    columns={5}
+    images={[
+        { src: item1, alt: 'Weapon card' },
+        { src: item2, alt: 'Clothes card' },
+        { src: item3, alt: 'Consumable card' },
+        { src: item4, alt: 'Hardware card' },
+        { src: item5, alt: 'Software card' },
+        { src: item6, alt: 'Box card' },
+        { src: item7, alt: 'Rune card' },
+        { src: item8, alt: 'Chip card' },
+        { src: item9, alt: 'Shards card' },
+        { src: item10, alt: 'Weapon booster card' },
+    ]}
+/>
+
+## Marketplace
+
+Players buy and sell items here. The item page shows buy and sell orders and the price chart; items can also go to auction.
+
+<Gallery
+    columns={2}
+    images={[
+        { src: marketBrowse, alt: 'Marketplace catalogue with filters', caption: 'Catalogue' },
+        { src: marketItem, alt: 'Item page with price, order book and price chart', caption: 'Item page' },
+        { src: marketBid, alt: 'Placing a bid on an auction item', caption: 'Placing a bid' },
+        { src: marketOrders, alt: 'Buy and sell orders of the player', caption: 'My orders' },
+    ]}
+/>
+
+## Battles
+
+Game modes, the 1v1 season ranking and the lobby browser.
+
+<Gallery
+    columns={2}
+    images={[
+        { src: battlesModes, alt: 'Battle modes with 1 vs 1 selected', caption: 'Battle modes' },
+        { src: battlesMeme, alt: 'Memepocalypse survival mode', caption: 'Memepocalypse mode' },
+        { src: battlesSeason, alt: '1 vs 1 season ranking with opponents to attack', caption: '1 vs 1 season' },
+        { src: battlesLobbies, alt: 'Browsing open lobbies', caption: 'Lobby browser' },
+    ]}
+/>
+
+## Heroes and inventory
+
+<Gallery
+    columns={2}
+    images={[
+        { src: inventory, alt: 'Inventory with character stats', caption: 'Inventory and stats' },
+        { src: tavern, alt: 'Tavern with a hero card and stats', caption: 'Tavern' },
+    ]}
+/>
+
+## Forge
+
+The forge station, synthesis and mass synthesis. The item card here is the same component as in the inventory and the marketplace.
+
+<Gallery
+    columns={2}
+    images={[
+        { src: forgeStation, alt: 'Forge station upgrade', caption: 'Station' },
+        { src: forgeSynthesis, alt: 'Synthesizing an item', caption: 'Synthesis' },
+        { src: forgeMass, alt: 'Mass synthesis of several items', caption: 'Mass synthesis' },
+        { src: forgeItem, alt: 'Item card opened inside the forge', caption: 'Item card in the forge' },
+    ]}
+/>
+
+## City
+
+<Gallery
+    columns={2}
+    images={[
+        { src: cityCenter, alt: 'City map around the city center', caption: 'City center' },
+        { src: cityBuilding, alt: 'Gravity trap resource buildings', caption: 'Resource buildings' },
+    ]}
+/>
+
+## Skill trees
+
+Skill trees for bulls, bears and neutral players.
+
+<Gallery
+    columns={3}
+    images={[
+        { src: treeBulls, alt: 'Bulls skill tree', caption: 'Bulls' },
+        { src: treeBears, alt: 'Bears skill tree', caption: 'Bears' },
+        { src: treeNeutral, alt: 'Neutral skill tree', caption: 'Neutral' },
+    ]}
+/>
+
+See also the [DeFight Club landing page](../defight/).

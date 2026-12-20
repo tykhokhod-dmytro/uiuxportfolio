@@ -29,6 +29,10 @@ Case study building blocks, in `src/components/case/`:
 | `Video` | Silent looping clip (imported `.mp4`), stops for reduced motion. |
 | `Embed` | A live page in a browser frame, with an "Open full screen" link. |
 | `Points` | Short titled points in a grid: challenges, decisions, outcomes. |
+| `Stack` | A long page shown section by section, flush, in a browser frame. |
+| `TypeSpecimen` | Typefaces as large specimens with their size scale (loads the fonts from Google Fonts). |
+| `ColorTokens` | Colour or gradient tokens as swatches with their values. |
+| `ComponentBoard` | Components on a shared dark board, one labelled cell each, at real size. |
 
 `##` headings become numbered chapters and the contents list on wide screens.
 
