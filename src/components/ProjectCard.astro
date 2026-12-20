@@ -2,6 +2,7 @@
 import { Image, getImage } from 'astro:assets';
 import Icon from './Icon.astro';
 import { hasPage, isExternal, opensViewer, projectHref, type Project } from '../lib/site';
+import { placeholder } from '../lib/placeholder';
 
 interface Props {
     project: Project;
@@ -15,6 +16,7 @@ const href = projectHref(project);
 const external = !viewer && !hasPage(project) && isExternal(href);
 // Small note in the corner: "Case study" for own pages, otherwise where the link goes.
 const badge = badgeOverride ?? (hasPage(project) ? 'Case study' : linkLabel);
+const lqip = await placeholder(cover);
 
 // What the viewer shows: the video, or every picture at a size that stays sharp full screen.
 const viewerItems = viewer
@@ -43,7 +45,7 @@ const attrs = viewer
 ---
 
 <Tag class="card" {...attrs}>
-    <div class="card-media">
+    <div class="card-media" style={lqip ? `--lqip: url(${lqip})` : undefined}>
         <Image
             src={cover}
             alt={coverAlt}

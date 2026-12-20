@@ -310,12 +310,39 @@ a {
     background: #dfe3ef;
 }
 
+/* The cover's own colours, blurred, until the cover arrives (see lib/placeholder.ts). */
+.card-media::before {
+    content: "";
+    position: absolute;
+    inset: -24px;
+    background: var(--lqip, none) top center / cover;
+    filter: blur(18px);
+}
+
 .card-media img {
+    position: relative;
     width: 100%;
     height: 100%;
     object-fit: cover;
     object-position: top center;
-    transition: transform 420ms var(--ease);
+    transition: transform 420ms var(--ease), opacity 420ms ease;
+}
+
+/* Set by the home page script on covers that are not loaded yet; removed on load. */
+.card-media img.is-loading {
+    opacity: 0;
+}
+
+/* The tab just switched to settles in. */
+.cards.panel-in {
+    animation: panelIn 360ms var(--ease) both;
+}
+
+@keyframes panelIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
 }
 
 .card-badge {
@@ -1187,6 +1214,10 @@ html:has(.lightbox[open]) {
     *::before,
     *::after {
         transition: none !important;
+    }
+
+    .cards.panel-in {
+        animation: none;
     }
 }
 

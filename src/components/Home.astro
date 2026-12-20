@@ -88,13 +88,38 @@ const tabLabel = TABS.find((t) => t.id === tab)!.label;
 
     <script>
         const tabs = [...document.querySelectorAll<HTMLAnchorElement>('.tab')];
+        let settled = false;  // no entry animation for the tab the page opens on
+
+        // Covers fade in over their blurred placeholder instead of popping in.
+        document.querySelectorAll<HTMLImageElement>('.card-media img').forEach((img) => {
+            if (img.complete && img.naturalWidth) return;
+            img.classList.add('is-loading');
+            const done = () => img.classList.remove('is-loading');
+            img.addEventListener('load', done, { once: true });
+            img.addEventListener('error', done, { once: true });
+        });
+
+        // Once the page is idle, fetch the other tab's covers too, so switching shows them at once.
+        const warmOtherTab = () => document
+            .querySelectorAll<HTMLImageElement>('.cards[hidden] img[loading="lazy"]')
+            .forEach((img) => { img.loading = 'eager'; });
+        const whenIdle = (fn: () => void) =>
+            'requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 1500);
+        if (document.readyState === 'complete') whenIdle(warmOtherTab);
+        else window.addEventListener('load', () => whenIdle(warmOtherTab), { once: true });
 
         function select(id: string, focus = false) {
             tabs.forEach((tab) => {
                 const active = tab.dataset.tab === id;
                 tab.setAttribute('aria-selected', String(active));
                 tab.tabIndex = active ? 0 : -1;
-                document.getElementById(`panel-${tab.dataset.tab}`)!.hidden = !active;
+                const panel = document.getElementById(`panel-${tab.dataset.tab}`)!;
+                if (active && panel.hidden && settled) {
+                    panel.classList.remove('panel-in');
+                    void panel.offsetWidth;  // restart the animation
+                    panel.classList.add('panel-in');
+                }
+                panel.hidden = !active;
                 if (active && focus) tab.focus();
             });
         }
@@ -116,5 +141,6 @@ const tabLabel = TABS.find((t) => t.id === tab)!.label;
         });
 
         select(tabs.find((t) => t.getAttribute('aria-selected') === 'true')!.dataset.tab!);
+        settled = true;
     </script>
 </Base>
