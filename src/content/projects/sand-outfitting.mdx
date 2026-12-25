@@ -1,0 +1,81 @@
+---
+title: "SAND: Expedition Outfitting"
+summary: "The path from the lobby to the drop in SAND: Raiders of Sophie. The crew gathers, each player packs their own gear, the crew loads the Trampler and checks everything before departure."
+tabs: [game]
+order: 5
+format: showcase
+cover: ../../assets/projects/sand-outfitting/cover.webp
+coverAlt: SAND outfitting screens laid out on a tilted plane
+tags: [Lobby, Gear, Loadouts, Trampler cargo, Game modes]
+meta:
+  role: UI/UX design, part of the Unity implementation
+  client: "SAND: Raiders of Sophie"
+  platform: PC
+---
+
+import Video from '../../components/case/Video.astro';
+
+import flowClip from '../../assets/projects/sand-outfitting/clips/flow.mp4';
+import flowPoster from '../../assets/projects/sand-outfitting/posters/flow.webp';
+import crewClip from '../../assets/projects/sand-outfitting/clips/crew.mp4';
+import crewPoster from '../../assets/projects/sand-outfitting/posters/crew.webp';
+import equipClip from '../../assets/projects/sand-outfitting/clips/equip.mp4';
+import equipPoster from '../../assets/projects/sand-outfitting/posters/equip.webp';
+import presetsClip from '../../assets/projects/sand-outfitting/clips/presets.mp4';
+import presetsPoster from '../../assets/projects/sand-outfitting/posters/presets.webp';
+import saveClip from '../../assets/projects/sand-outfitting/clips/save.mp4';
+import savePoster from '../../assets/projects/sand-outfitting/posters/save.webp';
+import holdClip from '../../assets/projects/sand-outfitting/clips/hold.mp4';
+import holdPoster from '../../assets/projects/sand-outfitting/posters/hold.webp';
+import cargoClip from '../../assets/projects/sand-outfitting/clips/cargo.mp4';
+import cargoPoster from '../../assets/projects/sand-outfitting/posters/cargo.webp';
+import overviewClip from '../../assets/projects/sand-outfitting/clips/overview.mp4';
+import overviewPoster from '../../assets/projects/sand-outfitting/posters/overview.webp';
+import modesClip from '../../assets/projects/sand-outfitting/clips/modes.mp4';
+import modesPoster from '../../assets/projects/sand-outfitting/posters/modes.webp';
+
+<Video src={flowClip} poster={flowPoster} size="page" label="From the lobby through the three outfitting steps to the loading screen" />
+
+## Crew
+
+The crew panel opens over any step, so a player can invite someone without leaving outfitting. The Recruitment Office lists crews that are looking for people.
+
+<Video src={crewClip} poster={crewPoster} size="page" label="Crew panel sliding in, then the Recruitment Office with a list of crews" />
+
+## Gear Up
+
+The storage is on the left, the character stands in the middle of a ring of slots. What goes into a slot appears on the character.
+
+<Video src={equipClip} poster={equipPoster} size="page" label="Equipping weapons, armour and a backpack from the storage" />
+
+## Loadouts
+
+A set of gear can be saved and put on again with one click. Pointing at a saved set shows it in the slots first.
+
+<Video src={presetsClip} poster={presetsPoster} size="page" label="Switching between three saved loadouts" />
+
+Each set gets its own icon and colour, so it is easy to find in the row.
+
+<Video src={saveClip} poster={savePoster} size="page" label="Saving a loadout: choosing an icon and a colour" />
+
+Overwriting a set needs a hold, so it can't happen by accident.
+
+<Video src={holdClip} poster={holdPoster} size="wide" label="Holding the right mouse button to overwrite a loadout" />
+
+## Load the Trampler
+
+Items can be moved by hand, or auto-equip fills the bay and outlines what it is going to add. The small model above the counter shows which cargo bay is open.
+
+<Video src={cargoClip} poster={cargoPoster} size="page" label="Loading cannons and shells by hand, filling the bay with auto-equip, switching between cargo bays" />
+
+## Overview
+
+The last step puts everything the crew has packed into one list, next to the Trampler and its stats.
+
+<Video src={overviewClip} poster={overviewPoster} size="page" label="Camera moving from the cargo bay to the crew, with the combined list of items" />
+
+## Game mode
+
+The cards flip on hover and show the rules of the mode. Next to them the crew chooses which crew sizes it is ready to face.
+
+<Video src={modesClip} poster={modesPoster} size="page" label="Choosing Voyage and the size of rival crews" />

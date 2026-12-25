@@ -1,0 +1,69 @@
+---
+title: "SAND: Trampler Editor"
+summary: "Tramplers are walking bases that crews in SAND: Raiders of Sophie design themselves. This is the interface for choosing a blueprint, comparing it with the current Trampler, giving it a name and building a new one part by part."
+tabs: [game]
+order: 6
+format: showcase
+cover: ../../assets/projects/sand-trampler-editor/cover.webp
+coverAlt: SAND Trampler Editor screens laid out on a tilted plane
+tags: [Trampler Editor, Blueprints, Trampler name]
+meta:
+  role: UI/UX design, part of the Unity implementation
+  client: "SAND: Raiders of Sophie"
+  platform: PC
+---
+
+import Video from '../../components/case/Video.astro';
+
+import buildClip from '../../assets/projects/sand-trampler-editor/clips/build.mp4';
+import buildPoster from '../../assets/projects/sand-trampler-editor/posters/build.webp';
+import blueprintsClip from '../../assets/projects/sand-trampler-editor/clips/blueprints.mp4';
+import blueprintsPoster from '../../assets/projects/sand-trampler-editor/posters/blueprints.webp';
+import cardClip from '../../assets/projects/sand-trampler-editor/clips/card.mp4';
+import cardPoster from '../../assets/projects/sand-trampler-editor/posters/card.webp';
+import nameClip from '../../assets/projects/sand-trampler-editor/clips/name.mp4';
+import namePoster from '../../assets/projects/sand-trampler-editor/posters/name.webp';
+import placeClip from '../../assets/projects/sand-trampler-editor/clips/place.mp4';
+import placePoster from '../../assets/projects/sand-trampler-editor/posters/place.webp';
+import layersClip from '../../assets/projects/sand-trampler-editor/clips/layers.mp4';
+import layersPoster from '../../assets/projects/sand-trampler-editor/posters/layers.webp';
+import wallsClip from '../../assets/projects/sand-trampler-editor/clips/walls.mp4';
+import wallsPoster from '../../assets/projects/sand-trampler-editor/posters/walls.webp';
+
+<Video src={buildClip} poster={buildPoster} size="page" label="A Trampler assembled part by part on an empty chassis while its stats fill in" />
+
+## Blueprints
+
+Every blueprint in the list shows its crew, cannons, cargo and price. Selecting one puts the model on the stage, and before the rebuild the player sees what it will cost after the old Trampler is taken apart.
+
+<Video src={blueprintsClip} poster={blueprintsPoster} size="page" label="Selecting two blueprints and opening the rebuild confirmation" />
+
+## Trampler card
+
+The same card follows the player through the lobby, the blueprints and the editor. Pointing at another blueprint compares it with the current Trampler: green is a gain, red is a loss.
+
+<Video src={cardClip} poster={cardPoster} size="wide" label="The Trampler card comparing three blueprints with the current one" />
+
+## Trampler name
+
+A name is made of two words, and the pencil on the card opens a roulette with both lists. Randomize spins them together, and either word can still be changed by hand before saving.
+
+<Video src={nameClip} poster={namePoster} size="page" label="Spinning the Trampler name roulette, changing one word and saving the new name" />
+
+## Placing parts
+
+Parts are sorted by purpose, and a star marks the groups a Trampler can't work without. A part in hand turns red where it doesn't fit.
+
+<Video src={placeClip} poster={placePoster} size="page" label="Choosing a turret deck in the parts browser, rotating it and placing it" />
+
+## Layers
+
+Hiding the upper layers opens the rooms below, so a cabin or a reactor can be reached without taking the deck apart.
+
+<Video src={layersClip} poster={layersPoster} size="page" label="Hiding the upper layers and pointing at the rooms inside" />
+
+## Walls and warnings
+
+Each wall between two rooms can be closed, open or have a door. If a change cuts a room off, the room is outlined in red and the warning explains what is wrong.
+
+<Video src={wallsClip} poster={wallsPoster} size="page" label="Switching wall types, cutting off a room and fixing it" />

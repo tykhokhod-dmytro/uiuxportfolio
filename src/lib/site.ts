@@ -10,7 +10,7 @@ export const TABS: { id: Tab; label: string; path: string }[] = [
 
 export const PROFILE = {
     name: 'Dmytro Tykhokhod',
-    role: 'UI/UX Designer · Games & Web',
+    role: 'UI/UX Designer, Games & Web',
     telegram: 'https://t.me/dimatyk',
     linkedin: 'https://www.linkedin.com/in/dmytro-tykhokhod-5a72621b6/',
     cv: 'https://drive.google.com/file/d/1KQ-A8HuBuYhqAQ2YOmH59eBYQNU2JqgN/view?usp=sharing',

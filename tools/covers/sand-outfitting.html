@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!-- SAND outfitting card cover: the game logo on a flat blue ground, game screens on a tilted plane beside it.
+     Render with tools/covers/sand-outfitting.json (922x668 at 2x = the card's 1844x1336). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+    * { margin: 0; box-sizing: border-box; }
+    html, body { width: 922px; height: 668px; overflow: hidden; background: #2F7C9D; }
+    .wall {
+        position: absolute; left: -322px; top: 524px; display: grid; grid-template-columns: repeat(2, 800px); gap: 26px;
+        transform-origin: 0 0; transform: rotateX(42deg) rotateZ(-26deg);
+    }
+    .col { display: grid; gap: 26px; align-content: start; }
+    .col:last-child { margin-top: -20px; }
+    .wall img { display: block; width: 100%; border-radius: 12px; box-shadow: -20px 34px 52px rgba(6, 34, 48, .42); }
+    .logo { position: absolute; left: 6px; top: -8px; width: 400px; }
+</style>
+</head>
+<body>
+    <div class="wall">
+        <div class="col">
+            <img src="../../src/assets/projects/sand-outfitting/gear-up.webp" alt="">
+            <img src="../../src/assets/projects/sand-outfitting/overview.webp" alt="">
+        </div>
+        <div class="col">
+            <img src="../../src/assets/projects/sand-outfitting/modes.webp" alt="">
+            <img src="../../src/assets/projects/sand-outfitting/load-trampler.webp" alt="">
+        </div>
+    </div>
+    <img class="logo" src="sand-logo.webp" alt="">
+</body>
+</html>
