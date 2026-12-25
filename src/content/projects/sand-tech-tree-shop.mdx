@@ -1,0 +1,69 @@
+---
+title: "SAND: Tech Tree and Shop"
+summary: "Between raids in SAND: Raiders of Sophie, players spend their loot on two screens. The Tech Tree unlocks Trampler parts and shop items, and Storage is where they sell what they brought back and buy what they have researched."
+tabs: [game]
+order: 3
+format: showcase
+cover: ../../assets/projects/sand-tech-tree-shop/cover.webp
+coverAlt: SAND Tech Tree and shop screens laid out on a tilted plane
+tags: [Tech Tree, Factions, Storage, Shop]
+meta:
+  role: UI/UX design, part of the Unity implementation
+  client: "SAND: Raiders of Sophie"
+  platform: PC
+---
+
+import Video from '../../components/case/Video.astro';
+
+import treeClip from '../../assets/projects/sand-tech-tree-shop/clips/tree.mp4';
+import treePoster from '../../assets/projects/sand-tech-tree-shop/posters/tree.webp';
+import factionsClip from '../../assets/projects/sand-tech-tree-shop/clips/factions.mp4';
+import factionsPoster from '../../assets/projects/sand-tech-tree-shop/posters/factions.webp';
+import pathClip from '../../assets/projects/sand-tech-tree-shop/clips/path.mp4';
+import pathPoster from '../../assets/projects/sand-tech-tree-shop/posters/path.webp';
+import unlockClip from '../../assets/projects/sand-tech-tree-shop/clips/unlock.mp4';
+import unlockPoster from '../../assets/projects/sand-tech-tree-shop/posters/unlock.webp';
+import tradeClip from '../../assets/projects/sand-tech-tree-shop/clips/trade.mp4';
+import tradePoster from '../../assets/projects/sand-tech-tree-shop/posters/trade.webp';
+import splitClip from '../../assets/projects/sand-tech-tree-shop/clips/split.mp4';
+import splitPoster from '../../assets/projects/sand-tech-tree-shop/posters/split.webp';
+import upgradeClip from '../../assets/projects/sand-tech-tree-shop/clips/upgrade.mp4';
+import upgradePoster from '../../assets/projects/sand-tech-tree-shop/posters/upgrade.webp';
+
+<Video src={treeClip} poster={treePoster} size="page" label="Zooming out the Tech Tree and moving through its tiers" />
+
+## Factions
+
+The tree is shared by three factions, and each has its own colour, emblem and leader. Clicking a faction opens its story next to the tree.
+
+<Video src={factionsClip} poster={factionsPoster} size="page" label="Opening the stories of the three factions one after another" />
+
+## Path to a node
+
+Pointing at a node shows its stats and price, with missing resources in red. A right click pins the path to it, so the goal stays marked while the player looks around the tree.
+
+<Video src={pathClip} poster={pathPoster} size="page" label="Comparing two nodes and pinning the path to a reactor" />
+
+## Unlocking
+
+Holding the button fills the node and unlocks it, and the next one becomes available. Nodes marked Shop add their item to the shop.
+
+<Video src={unlockClip} poster={unlockPoster} size="page" label="Unlocking the energy rod, then the medical supplies that open after it" />
+
+## Trading
+
+The player's storage is on the left and the shop is on the right. Items to sell and to buy collect in the middle, and the balance is counted before the trade is confirmed.
+
+<Video src={tradeClip} poster={tradePoster} size="page" label="Filtering weapons, selling two of them and buying a shotgun with energy rods" />
+
+## Part of a stack
+
+A click moves a whole stack, a right click asks how much. The price in the tooltip follows the slider.
+
+<Video src={splitClip} poster={splitPoster} size="page" label="Choosing how many rounds of ammo to buy with a slider" />
+
+## Storage expansion
+
+When space runs out, storage can be expanded from the same screen for crowns and materials.
+
+<Video src={upgradeClip} poster={upgradePoster} size="page" label="Paying for ten more storage slots" />
