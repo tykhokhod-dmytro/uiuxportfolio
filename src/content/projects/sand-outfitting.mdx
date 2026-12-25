@@ -36,19 +36,19 @@ import overviewPoster from '../../assets/projects/sand-outfitting/posters/overvi
 import modesClip from '../../assets/projects/sand-outfitting/clips/modes.mp4';
 import modesPoster from '../../assets/projects/sand-outfitting/posters/modes.webp';
 
-<Video src={flowClip} poster={flowPoster} size="page" label="From the lobby through the three outfitting steps to the loading screen" />
+<Video src={flowClip} poster={flowPoster} size="page" parts={[[1.95, 'Lobby'], [2.25, 'Gear Up'], [5.05, 'Load the Trampler'], [2.65, 'Overview'], [2.3, 'Loading screen']]} label="From the lobby through the three outfitting steps to the loading screen" />
 
 ## Crew
 
 The crew panel opens over any step, so a player can invite someone without leaving outfitting. Friends are found by nickname, and a click on a crew member opens a menu with voice volume and the captain's actions. Joining another crew takes an invitation or a short code.
 
-<Video src={crewClip} poster={crewPoster} size="page" label="Finding a friend and inviting them, changing their voice volume, accepting an invitation, joining a crew by code" />
+<Video src={crewClip} poster={crewPoster} size="page" parts={[[7.9, 'Finding and inviting a friend'], [4.85, 'Voice volume'], [2.35, 'Accepting an invitation'], [4.55, 'Joining by code']]} label="Finding a friend and inviting them, changing their voice volume, accepting an invitation, joining a crew by code" />
 
 ## Recruiting
 
 When there are no friends online, the captain can advertise for players, and empty places turn into search rows until someone takes them. The Recruitment Office lists every crew that is looking for people, the player's own one included.
 
-<Video src={recruitingClip} poster={recruitingPoster} size="page" label="Filling in a recruitment advertisement, a new player joining, then the Recruitment Office with a list of crews" />
+<Video src={recruitingClip} poster={recruitingPoster} size="page" parts={[[8.5, 'Recruitment advertisement'], [9.55, 'Recruitment Office']]} label="Filling in a recruitment advertisement, a new player joining, then the Recruitment Office with a list of crews" />
 
 ## Gear Up
 
@@ -74,7 +74,7 @@ Overwriting a set needs a hold, so it can't happen by accident.
 
 Items can be moved by hand, or auto-equip fills the bay and outlines what it is going to add. The small model above the counter shows which cargo bay is open.
 
-<Video src={cargoClip} poster={cargoPoster} size="page" label="Loading cannons and shells by hand, filling the bay with auto-equip, switching between cargo bays" />
+<Video src={cargoClip} poster={cargoPoster} size="page" parts={[[3.45, 'Loading by hand'], [3.55, 'Auto-equip'], [5.3, 'Cargo bays']]} label="Loading cannons and shells by hand, filling the bay with auto-equip, switching between cargo bays" />
 
 ## Overview
 
