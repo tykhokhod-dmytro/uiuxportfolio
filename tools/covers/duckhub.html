@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<!-- Duckhub card cover: the hero of duck-hub.com (duckhub-hero.webp, a 2x capture without its text column)
+     with the Duckhub logo, white on a purple pill, in the lower left corner.
+     Render with tools/covers/duckhub.json (922x668 at 2x = the card's 1844x1336). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+    @import url("https://fonts.googleapis.com/css2?family=Inter:wght@500&display=swap");
+    * { margin: 0; box-sizing: border-box; }
+    html, body { width: 922px; height: 668px; overflow: hidden; background: #FBFBFE url(duckhub-hero.webp) 0 0 / 100% 100%; }
+    .logo { position: absolute; left: 26px; bottom: 28px; display: flex; align-items: center; gap: 8px; padding: 12px 20px 12px 16px; border-radius: 999px;
+        font: 500 25px/1 Inter; color: #fff; background: linear-gradient(90deg, #7F8CFF, #8A5EDC); box-shadow: 0 10px 24px rgba(110, 92, 220, .32); }
+    .logo img { width: 30px; }
+</style>
+</head>
+<body>
+    <div class="logo"><img src="duckhub-logo-white.svg" alt="">Duckhub</div>
+</body>
+</html>

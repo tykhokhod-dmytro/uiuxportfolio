@@ -1,0 +1,29 @@
+---
+// A YouTube video in the page, 16:9, at the width of the clips.
+interface Props {
+    id: string;
+    title: string;
+}
+
+const { id, title } = Astro.props;
+---
+
+<figure class="fig fig-page youtube">
+    <iframe
+        src={`https://www.youtube-nocookie.com/embed/${id}?rel=0`}
+        title={title}
+        loading="lazy"
+        allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+        allowfullscreen></iframe>
+</figure>
+
+<style>
+    .youtube iframe {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        border: 0;
+        border-radius: 16px;
+        background: #0c0b0a;
+    }
+</style>

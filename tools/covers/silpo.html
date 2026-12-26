@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- Silpo card cover: the three mission cards from the prototype in a tilted cascade, with the
-     trophy and the bonus coupon, on a flat ground. No phone, no added text.
+     trophy and the bonus coupon, on a flat ground, the Silpo logo in the lower left corner. No phone.
      Cards: tools/covers/silpo-card-*.png (element captures of the prototype at 390px, 3x).
      Render with tools/covers/silpo.json (922x668 at 2x = the card's 1844x1336). -->
 <html lang="en">
@@ -21,6 +21,7 @@
     .float { position: absolute; filter: drop-shadow(0 20px 26px rgba(70, 30, 0, .3)); }
     .trophy { right: 34px; top: 54px; width: 300px; transform: rotate(7deg); }
     .coupon { right: 26px; bottom: 26px; width: 210px; transform: rotate(-9deg); }
+    .logo { position: absolute; left: 34px; bottom: 32px; width: 180px; }
 </style>
 </head>
 <body>
@@ -33,5 +34,6 @@
     </div>
     <img class="float coupon" src="../../public/gamification/silpo-mcp/bonus-coupon-v1.webp" alt="">
 </div>
+<img class="logo" src="silpo-logo.svg" alt="">
 </body>
 </html>

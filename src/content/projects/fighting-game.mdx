@@ -1,0 +1,64 @@
+---
+title: Fighting Game UI
+summary: "Interface of a fighting game, made at Twin Win Games: fighter introductions, round announcements and the combat HUD, plus the street the fight takes place on."
+tabs: [game]
+order: 40
+format: showcase
+cover: ../../assets/projects/fighting-game/cover.webp
+coverAlt: Fighters Gula and Wheelsy face each other across an ink tear above the Twin Win Games logo
+tags: [Game UI, HUD, Background art]
+meta:
+  role: UI design and background art
+  client: Twin Win Games
+  year: "2022"
+  team: "Characters and animation by Vladyslav Trotsenko"
+---
+
+import Figure from '../../components/case/Figure.astro';
+import Gallery from '../../components/case/Gallery.astro';
+import YouTube from '../../components/case/YouTube.astro';
+
+import gula from '../../assets/projects/fighting-game/gula.webp';
+import wheelsy from '../../assets/projects/fighting-game/wheelsy.webp';
+import round from '../../assets/projects/fighting-game/round.webp';
+import fight from '../../assets/projects/fighting-game/fight.webp';
+import hud from '../../assets/projects/fighting-game/hud.webp';
+import street from '../../assets/projects/fighting-game/street.webp';
+
+<YouTube id="bzh3uiaKFiM" title="Fighting game UI, from the fighter introductions to the first hits" />
+
+## Introductions
+
+Before the fight, each player's character comes in from their own side, with the name on a black brush stroke.
+
+<Gallery
+    columns={2}
+    images={[
+        { src: gula, alt: 'Introduction of Gula, the fighter on the left' },
+        { src: wheelsy, alt: 'Introduction of Wheelsy, the fighter on the right' },
+    ]}
+/>
+
+## Announcements
+
+The round number and the call to fight share one mark, a ring of black ink with splashes around it.
+
+<Gallery
+    columns={2}
+    images={[
+        { src: round, alt: 'Round 1 announcement over the street' },
+        { src: fight, alt: 'Fight announcement over the street' },
+    ]}
+/>
+
+## Combat HUD
+
+Portraits, names, health and hearts mirror each other around the timer. A meter for each fighter runs along the bottom edge, so the middle of the screen stays free for the fight.
+
+<Figure src={hud} alt="Combat HUD with health bars, hearts and the timer at the top and two meters at the bottom" size="page" />
+
+## Background
+
+The fight takes place on a ruined city street, with a crashed plane between the shop fronts.
+
+<Figure src={street} alt="Ruined city street with a crashed plane, the two fighters standing in front of it" size="page" />

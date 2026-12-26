@@ -1,4 +1,4 @@
-// DeFight Club game UI: crops of the Figma component sheets, screens as WebP, and the card cover.
+// DeFight Club game UI: crops of the Figma component sheets and screens as WebP. The card cover is defight-ui.html.
 //   node tools/covers/defight-ui.mjs "<path to 'defight portfolio materials'>"
 // Component sheets are huge and mostly empty, so each one is cut down to its meaningful part.
 import sharp from 'sharp';
@@ -55,13 +55,3 @@ const screens = {
 };
 for (const [name, file] of Object.entries(screens)) await save(page(file), name);
 
-// Card cover (461:334): the marketplace item page, padded with its own edge colours.
-const coverSrc = page('marketplace/buy/On sale item.png');
-const px = async (x, y) => {
-    const b = await sharp(coverSrc).extract({ left: x, top: y, width: 1, height: 1 }).raw().toBuffer();
-    return { r: b[0], g: b[1], b: b[2], alpha: 1 };
-};
-const pad = Math.round(1440 * 334 / 461) - 900;
-const top = await sharp(coverSrc).extend({ top: Math.floor(pad / 2), background: await px(700, 2) }).toBuffer();
-await sharp(top).extend({ bottom: Math.ceil(pad / 2), background: await px(700, 897) }).webp({ quality: 88 }).toFile(`${out}/cover.webp`);
-console.log('cover done');

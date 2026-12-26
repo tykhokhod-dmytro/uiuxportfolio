@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- SAND tournament card cover: the whole site cut into three long strips, tilted in an isometric
-     wall over a flat amber ground. No added text: the screens carry it.
+     wall over a flat amber ground. The SAND and Twitch Rivals logos stand in the lower left corner.
      Screen: tools/covers/sand-page.webp (full-page capture of the live demo, 1440 wide).
      Render with tools/covers/sand-tournament.json (922x668 at 2x = the card's 1844x1336). -->
 <html lang="en">
@@ -24,6 +24,11 @@
     .s2 { margin-top: -60px; }
     .s3 { margin-top: 40px; }
     .s3 img { margin-top: -880px; }
+    .shade { position: absolute; inset: 0; background: radial-gradient(ellipse 640px 330px at 0 100%, rgba(9, 9, 10, .97) 0, rgba(9, 9, 10, .93) 48%, rgba(9, 9, 10, 0) 100%); }
+    .logos { position: absolute; left: 24px; bottom: 26px; display: flex; align-items: center; gap: 16px; color: #fff; }
+    .logos .sand { width: 146px; }
+    .logos i { width: 1px; height: 76px; background: rgba(255, 255, 255, .35); }
+    .logos .rivals { width: 172px; margin-left: 4px; }
 </style>
 </head>
 <body>
@@ -31,6 +36,11 @@
         <div class="strip s1"><img src="sand-page.webp" alt=""></div>
         <div class="strip s2"><img src="sand-page.webp" alt=""></div>
         <div class="strip s3"><img src="sand-page.webp" alt=""></div>
+    </div>
+    <div class="shade"></div>
+    <div class="logos">
+        <img class="sand" src="sand-logo.webp" alt=""><i></i>
+        <img class="rivals" src="twitch-rivals-logo.svg" alt="">
     </div>
 </body>
 </html>

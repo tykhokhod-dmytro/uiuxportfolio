@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<!-- DeFight landing card cover: the hero of the page without its menu, the logo in the lower left corner.
+     Render with tools/covers/defight.json (922x668 at 2x = the card's 1844x1336). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+    * { margin: 0; box-sizing: border-box; }
+    html, body { width: 922px; height: 668px; overflow: hidden; background: #020C15; }
+    /* The menu of the page (its first 101px) stays above the top edge. */
+    .hero { position: absolute; left: 0; top: -71px; width: 1008px; height: 630px; background: url(../../src/assets/projects/defight/hero.webp) 0 0 / 100% 100%;
+        -webkit-mask-image: linear-gradient(#000 86%, transparent 99%); }
+    .logo { position: absolute; left: 53px; bottom: 36px; width: 200px; }
+</style>
+</head>
+<body>
+    <div class="hero"></div>
+    <img class="logo" src="defight-logo.svg" alt="">
+</body>
+</html>
