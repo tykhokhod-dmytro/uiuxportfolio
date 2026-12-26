@@ -1,0 +1,53 @@
+---
+title: "SAND: Food, Buffs and Crafting"
+summary: "Food in SAND: Raiders of Sophie does more than heal. Players cook it on their Trampler, eat it for a buff, and use it to come back sooner after death. This case covers that system from the stove to the respawn screen, and the workbench."
+tabs: [game]
+order: 2
+format: showcase
+cover: ../../assets/projects/sand-food-crafting/cover.webp
+coverAlt: SAND respawn, cooking and buff screens laid out on a tilted plane
+tags: [Food, Stims, Buffs, Respawn, Cooking, Crafting]
+meta:
+  role: UI/UX design, part of the Unity implementation
+  client: "SAND: Raiders of Sophie"
+  platform: PC
+---
+
+import Video from '../../components/case/Video.astro';
+
+import buffsClip from '../../assets/projects/sand-food-crafting/clips/buffs.mp4';
+import buffsPoster from '../../assets/projects/sand-food-crafting/posters/buffs.webp';
+import detailsClip from '../../assets/projects/sand-food-crafting/clips/details.mp4';
+import detailsPoster from '../../assets/projects/sand-food-crafting/posters/details.webp';
+import respawnClip from '../../assets/projects/sand-food-crafting/clips/respawn.mp4';
+import respawnPoster from '../../assets/projects/sand-food-crafting/posters/respawn.webp';
+import cookingClip from '../../assets/projects/sand-food-crafting/clips/cooking.mp4';
+import cookingPoster from '../../assets/projects/sand-food-crafting/posters/cooking.webp';
+import craftingClip from '../../assets/projects/sand-food-crafting/clips/crafting.mp4';
+import craftingPoster from '../../assets/projects/sand-food-crafting/posters/crafting.webp';
+
+<Video src={buffsClip} poster={buffsPoster} size="page" label="Drinking water for a buff, getting three debuffs and clearing them with a stim" />
+
+## Buffs and debuffs
+
+Active effects sit above the health bar, each with its own timer. Buffs have a green ring, debuffs a red one. The inventory shows the same row, and pointing at an effect explains what it does and how long it lasts.
+
+<Video src={detailsClip} poster={detailsPoster} size="page" label="Reading the effects of a dish, a stim and two debuffs in the inventory" />
+
+## Respawn
+
+After death, the player chooses a dish to respawn with. Every option shows its own countdown, and a dish is ready much sooner than the free respawn. Holding Space uses the dish, and the player wakes up with its buff.
+
+<Video src={respawnClip} poster={respawnPoster} size="page" label="Dying, choosing a dish during the countdown and holding Space to respawn" />
+
+## Cooking
+
+Known recipes are at the top left, with the ingredients below them. Players can also mix two or three ingredients on their own, and a good mix adds a new recipe to the list. Dishes cook one after another in a queue.
+
+<Video src={cookingClip} poster={cookingPoster} size="page" label="Discovering a new recipe while three bottles of water wait in the queue" />
+
+## Crafting
+
+The workbench uses the same layout. The selected item shows its stats and the components it needs, one button sets the largest amount, and search narrows the list down.
+
+<Video src={craftingClip} poster={craftingPoster} size="page" label="Crafting two shotguns and ten boxes of ammo, then searching for a shotgun variant" />
