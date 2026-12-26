@@ -1585,3 +1585,206 @@ button.card {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
+
+/* ── clips: the progress line on the page and in the viewer ── */
+
+.clip-progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 8px 0 16px;
+}
+
+.clip-segments {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    gap: 6px;
+}
+
+.clip-segment {
+    display: block;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 10px 0;
+    border: 0;
+    background: none;
+}
+
+button.clip-segment {
+    cursor: pointer;
+}
+
+.clip-segment i {
+    display: block;
+    height: 3px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--clip-track, rgba(32, 35, 53, 0.14));
+    transition: background 0.2s;
+}
+
+.clip-segment i::before {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--clip-done, var(--primary));
+    content: '';
+    transform: scaleX(var(--done, 0));
+    transform-origin: left;
+}
+
+.clip-expand {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    flex: none;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    color: var(--muted);
+    background: none;
+    cursor: pointer;
+}
+
+button.clip-segment:focus-visible,
+.clip-expand:focus-visible {
+    border-radius: 6px;
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    button.clip-segment:hover i {
+        background: var(--clip-track-hover, rgba(32, 35, 53, 0.28));
+    }
+
+    .clip-expand:hover {
+        color: var(--text);
+        background: rgba(32, 35, 53, 0.07);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .prose video.clip {
+        cursor: zoom-in;
+    }
+}
+
+/* With reduced motion the clip has the browser's own controls instead of the line. */
+@media (prefers-reduced-motion: reduce) {
+    .clip-progress {
+        justify-content: flex-end;
+    }
+
+    .clip-progress .clip-segments {
+        display: none;
+    }
+}
+
+/* A clip in the viewer: as large as the screen allows, every control in one row under it. */
+.lightbox-player,
+.lightbox-clip[hidden] {
+    display: none;
+}
+
+.lightbox.is-clip {
+    --bar: 60px;
+    --clip-track: rgba(255, 255, 255, 0.24);
+    --clip-track-hover: rgba(255, 255, 255, 0.4);
+    --clip-done: #ffffff;
+    height: 100dvh;
+    padding: 0 0 var(--bar);
+    overflow: hidden;
+    background: #07080c;
+}
+
+.lightbox-clip {
+    display: block;
+    width: min(100vw, (100dvh - var(--bar)) * 16 / 9);
+    height: auto;
+    max-height: calc(100dvh - var(--bar));
+    cursor: pointer;
+}
+
+.lightbox.is-clip .lightbox-player {
+    position: fixed;
+    right: 168px;
+    bottom: 0;
+    left: 16px;
+    display: flex;
+    height: var(--bar);
+    align-items: center;
+    gap: 16px;
+}
+
+.lightbox.is-clip .lightbox-btn {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    background: none;
+}
+
+.lightbox:focus {
+    outline: none;
+}
+
+.lightbox.is-clip .lightbox-play {
+    position: static;
+    transform: none;
+}
+
+.lightbox.is-clip .lightbox-prev,
+.lightbox.is-clip .lightbox-next,
+.lightbox.is-clip .lightbox-close {
+    top: auto;
+    bottom: 8px;
+    left: auto;
+    transform: none;
+}
+
+.lightbox.is-clip .lightbox-prev {
+    right: 108px;
+}
+
+.lightbox.is-clip .lightbox-next {
+    right: 60px;
+}
+
+.lightbox.is-clip .lightbox-close {
+    right: 12px;
+}
+
+.lightbox.is-clip .lightbox-count {
+    display: none;
+}
+
+.lightbox-play .icon:last-child,
+.lightbox-play.is-paused .icon:first-child {
+    display: none;
+}
+
+.lightbox-play.is-paused .icon:last-child {
+    display: block;
+}
+
+.lightbox-progress {
+    flex: 1;
+    min-width: 0;
+    cursor: pointer;
+    touch-action: none;
+}
+
+.lightbox-progress .clip-segment {
+    padding: 16px 0;
+}
+
+.lightbox-progress .clip-segment i {
+    height: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .lightbox.is-clip .lightbox-btn:hover {
+        background: rgba(255, 255, 255, 0.16);
+    }
+}

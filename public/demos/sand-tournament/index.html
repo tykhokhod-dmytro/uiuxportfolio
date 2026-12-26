@@ -379,6 +379,8 @@
         .lb-details { background: var(--panel-dark); padding: 22px 32px 24px; }
         /* Only when the viewer opens it: the table re-renders on every poll and must not replay this. */
         .lb-details.opening { animation: fadeInUp .3s ease both; }
+        /* The columns a phone has no room for; the desktop row already shows them. */
+        .lb-facts { display: none; }
         .lb-details-kicker { font-family: var(--body); font-size: 15px; font-weight: 600; color: var(--muted); margin-bottom: 12px; }
         .roster-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
         /* No avatar: we pull nothing from Twitch, and a placeholder circle only implies we do.
@@ -543,17 +545,42 @@
             .podium-rank { font-size: 64px; }
             .podium-score { font-size: 56px; }
             .podium-grid { grid-template-columns: 1fr; }
-            /* Leaderboard collapses to rank · movement · team · score. */
-            .lb-head { display: none; }
-            .lb-row { grid-template-columns: 30px 26px minmax(0,1fr) auto; padding: 12px 8px; gap: 10px; }
-            .lb-score { font-size: 26px; }
-            .lb-members { gap: 10px; font-size: 14px; }
+            /* Leaderboard: two lines per team. Movement sits under the rank, the players get the whole
+               second line, and the columns that don't fit open with the row (.lb-facts). */
             .lb-col-mobile-hide { display: none; }
-            .lb-rank { font-size: 18px; }
-            .lb-rank.rest { font-size: 16px; }
-            .lb-team-name { font-size: 16px; }
-            .lb-details { padding: 16px; }
+            .lb-head, .lb-row { grid-template-columns: 38px minmax(0,1fr) auto; column-gap: 10px; }
+            .lb-head { padding: 8px 12px; }
+            .lb-head .lb-col-move { display: none; }
+            .lb-row {
+                grid-template-areas: "rank name score" "move players more";
+                row-gap: 5px; align-items: center; padding: 13px 12px 12px;
+            }
+            .lb-rank { grid-area: rank; }
+            .lb-rank, .lb-rank.rest { font-size: 24px; line-height: 1; }
+            .lb-move { grid-area: move; align-self: start; gap: 4px; font-size: 17px; }
+            .lb-move svg { width: 8px; height: 8px; margin-top: -1px; }
+            .lb-move-none { visibility: hidden; }
+            .lb-team { display: contents; }
+            .lb-team-name { grid-area: name; font-size: 18px; }
+            .lb-members { grid-area: players; flex-wrap: wrap; gap: 2px 10px; margin-top: 0; font-size: 15px; line-height: 1.2; }
+            .lb-score { grid-area: score; justify-self: end; font-size: 28px; line-height: 1; }
+            .lb-row .lb-detail { grid-area: more; align-self: start; display: grid; width: 18px; height: 18px; }
+            .lb-row[aria-expanded="true"] { background: var(--panel-dark); }
+
+            .lb-details { padding: 4px 12px 16px; }
+            .lb-facts { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--border); margin-bottom: 16px; }
+            .lb-fact { min-width: 0; padding: 10px 12px 11px; }
+            .lb-fact:nth-child(even) { border-left: 1px solid var(--border); }
+            .lb-fact:nth-child(n+3) { border-top: 1px solid var(--border); }
+            .lb-fact-label { display: block; font-family: var(--body); font-size: 14px; font-weight: 500; color: var(--dim); }
+            .lb-fact-value { display: flex; align-items: center; gap: 8px; margin-top: 3px; font-family: var(--body); font-size: 17px; font-weight: 600; line-height: 24px; color: var(--text); }
+            .lb-fact-value.up { color: var(--up); } .lb-fact-value.down { color: var(--down); }
+            .lb-fact-value img { width: 24px; height: 24px; object-fit: contain; }
+            .lb-details-kicker { margin-bottom: 8px; }
             .roster-grid { grid-template-columns: 1fr; gap: 8px; }
+            .roster-card { padding: 10px 34px 11px 12px; }
+            .roster-link, .roster-none { margin-top: 3px; }
+            .roster-link span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
             .scoring-cards { grid-template-columns: 1fr; }
             .scoring-card { padding: 16px; gap: 14px; }
             .scoring-card img { width: 60px; height: 60px; }
@@ -573,6 +600,16 @@
             .closing { min-height: 0; padding: 72px var(--shell); }
             .closing::after { background: linear-gradient(180deg, var(--panel) 0%, rgba(5,6,7,.55) 30%, rgba(5,6,7,.85) 100%); }
             .closing-actions { flex-direction: column; align-items: flex-start; }
+        }
+
+        /* Small phones, and the frame inside the portfolio page. */
+        @media (max-width: 380px) {
+            .status-header { gap: 8px; }
+            .brand { gap: 6px; }
+            .brand-sand, .brand-name { font-size: 20px; white-space: nowrap; }
+            .header-live { font-size: 14px; white-space: nowrap; }
+            .lb-head, .lb-row { grid-template-columns: 34px minmax(0,1fr) auto; column-gap: 8px; }
+            .lb-members { column-gap: 8px; font-size: 14px; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -678,7 +715,7 @@
             <div class="lb reveal" id="lb">
                 <div class="lb-head">
                     <span>Rank</span>
-                    <span class="lb-col-hide has-tip" title="Position change since the last leaderboard recalculation. Any extraction, the team's own or an opponent's, can move a team up or down.">Move</span>
+                    <span class="lb-col-hide lb-col-move has-tip" title="Position change since the last leaderboard recalculation. Any extraction, the team's own or an opponent's, can move a team up or down.">Move</span>
                     <span>Team</span>
                     <span class="lb-col-hide lb-col-mobile-hide has-tip" title="Alarm Boxes, 10 points each"><img src="tournament-assets/icon-alarm.png" alt="Alarm Boxes ×10"></span>
                     <span class="lb-col-hide lb-col-mobile-hide has-tip" title="Blackboxes, 5 points each"><img src="tournament-assets/icon-blackbox.png" alt="Blackboxes ×5"></span>
@@ -1073,10 +1110,37 @@
             return wrap;
         }
 
+        // Phones only: what the desktop table shows in its own columns.
+        function buildFacts(team) {
+            const facts = el('div', 'lb-facts');
+            const add = (label, value, icon, tone) => {
+                const fact = el('div', 'lb-fact');
+                fact.appendChild(el('span', 'lb-fact-label', label));
+                const line = el('span', 'lb-fact-value tnum' + (tone || ''));
+                if (icon) {
+                    const img = el('img');
+                    img.setAttribute('src', icon);
+                    img.setAttribute('alt', '');
+                    line.appendChild(img);
+                }
+                line.appendChild(document.createTextNode(value));
+                fact.appendChild(line);
+                facts.appendChild(fact);
+            };
+            const delta = team.scoreDelta;
+            const change = !team.lastExtractionAt || !delta ? 'No change' : (delta > 0 ? '+' : '−') + Math.abs(delta) + ' pts';
+            add('Alarm Boxes', '×' + team.alarmLockBoxCount, 'tournament-assets/icon-alarm.png');
+            add('Blackboxes', '×' + team.blackBoxCount, 'tournament-assets/icon-blackbox.png');
+            add('Latest change', change, null, deltaClass(team));
+            add('Last extraction', team.lastExtractionAt ? relativeTime(team.lastExtractionAt) : 'None yet');
+            return facts;
+        }
+
         // Expanded row: the team's three participants and their channels, if provided.
         function buildDetails(team) {
             const panel = el('div', 'lb-details' + (justOpened ? ' opening' : ''));
             justOpened = false;
+            panel.appendChild(buildFacts(team));
             panel.appendChild(el('div', 'lb-details-kicker', 'Players'));
 
             const grid = el('div', 'roster-grid');
