@@ -1,0 +1,101 @@
+---
+title: "SAND: HUD and Extraction"
+summary: "What players of SAND: Raiders of Sophie see during an expedition: hits on enemy Tramplers, the storm, warnings and banners, the call for extraction, the way the raid ends and what happens when the connection drops."
+tabs: [game]
+order: 1
+format: showcase
+cover: ../../assets/projects/sand-hud/cover.webp
+coverAlt: SAND spectator, combat, finale and binoculars views laid out on a tilted plane
+tags: [HUD, Extraction, Combat, Notifications, Spectator, Loading]
+meta:
+  role: UI/UX design, part of the Unity implementation
+  client: "SAND: Raiders of Sophie"
+  platform: PC
+---
+
+import Video from '../../components/case/Video.astro';
+
+import combatClip from '../../assets/projects/sand-hud/clips/combat.mp4';
+import combatPoster from '../../assets/projects/sand-hud/posters/combat.webp';
+import stormClip from '../../assets/projects/sand-hud/clips/storm.mp4';
+import stormPoster from '../../assets/projects/sand-hud/posters/storm.webp';
+import interactClip from '../../assets/projects/sand-hud/clips/interact.mp4';
+import interactPoster from '../../assets/projects/sand-hud/posters/interact.webp';
+import scoutClip from '../../assets/projects/sand-hud/clips/scout.mp4';
+import scoutPoster from '../../assets/projects/sand-hud/posters/scout.webp';
+import bannersClip from '../../assets/projects/sand-hud/clips/banners.mp4';
+import bannersPoster from '../../assets/projects/sand-hud/posters/banners.webp';
+import warningsClip from '../../assets/projects/sand-hud/clips/warnings.mp4';
+import warningsPoster from '../../assets/projects/sand-hud/posters/warnings.webp';
+import extractClip from '../../assets/projects/sand-hud/clips/extract.mp4';
+import extractPoster from '../../assets/projects/sand-hud/posters/extract.webp';
+import spectatorClip from '../../assets/projects/sand-hud/clips/spectator.mp4';
+import spectatorPoster from '../../assets/projects/sand-hud/posters/spectator.webp';
+import splashClip from '../../assets/projects/sand-hud/clips/splash.mp4';
+import splashPoster from '../../assets/projects/sand-hud/posters/splash.webp';
+import recoveryClip from '../../assets/projects/sand-hud/clips/recovery.mp4';
+import recoveryPoster from '../../assets/projects/sand-hud/posters/recovery.webp';
+import loadingClip from '../../assets/projects/sand-hud/clips/loading.mp4';
+import loadingPoster from '../../assets/projects/sand-hud/posters/loading.webp';
+
+<Video src={combatClip} poster={combatPoster} size="page" caption="After a shot, the game names the part of the Trampler that was hit and the damage it took." label="Three cannon shots at an enemy Trampler, each naming the part that was hit and the damage" />
+
+## Storm
+
+The dial in the corner counts down to the next change of the storm. When the eye of the storm starts moving or stops, a banner says so at the top of the screen.
+
+<Video src={stormClip} poster={stormPoster} size="page" label="The storm timer runs out, then banners say that the eye of the storm is moving and that it has stopped" />
+
+## Interaction
+
+The prompt sits on the object itself and lists what can be done with it. Actions that take time fill a ring, so players see how long they need to hold the key.
+
+<Video src={interactClip} poster={interactPoster} size="page" label="Packing a cannon into a kit and installing it again on its mount" />
+
+## Pings and binoculars
+
+A ping marks a target for the whole crew and keeps the distance to it on screen. Binoculars show the name of a Trampler, who designed it and how far away it is.
+
+<Video src={scoutClip} poster={scoutPoster} size="page" label="Pinging a Trampler and an ammo crate, then looking at a Trampler through binoculars" parts={[[7.15, 'Pings'], [8.15, 'Binoculars']]} />
+
+## Trampler banners
+
+Capturing a Trampler and destroying an enemy one each get a large banner with an emblem, blue for the capture and amber for the kill.
+
+<Video src={bannersClip} poster={bannersPoster} size="page" label="Two banners: Trampler captured and enemy Trampler destroyed" />
+
+## Respawn warnings
+
+A red plate above the health bar says why a respawn will be slow or impossible: food is running out, the sleeping berth is gone, or there is no Trampler left.
+
+<Video src={warningsClip} poster={warningsPoster} size="page" label="Five respawn warnings, from food running low to no Tramplers available" />
+
+## Extraction
+
+Players call the ship by radio. One bar then covers the whole extraction, from the ship arriving to its departure, with a timer for the current stage. When another crew has called the ship, the bar turns red and offers to interrupt it.
+
+<Video src={extractClip} poster={extractPoster} size="page" label="Calling the ship by radio, its arrival and departure, then interrupting the extraction of another crew" parts={[[8.35, 'Call'], [8.2, 'Arrival'], [8.7, 'Departure'], [9.85, 'Interruption']]} />
+
+## Spectating
+
+After death, players watch their crew until they respawn. The list on the left shows who is being watched, and two keys switch between teammates.
+
+<Video src={spectatorClip} poster={spectatorPoster} size="page" label="Switching between three teammates: one looking at the crew's Trampler, one on its deck, one in the dunes" />
+
+## End of the expedition
+
+Every expedition closes with the same emblem, drawn with rays and a sword. The text and the colour change with the result.
+
+<Video src={splashClip} poster={splashPoster} size="page" label="Three endings: expedition successful, survived to tell the story, lost in the sands" parts={[[5.75, 'Success'], [5.8, 'Trampler lost'], [5.85, 'Failure']]} />
+
+## Connection lost
+
+When the game server stops responding, this screen says that loot and progress are safe and returns players to the expedition as soon as it can. If the wait gets long, a button to leave appears.
+
+<Video src={recoveryClip} poster={recoveryPoster} size="page" label="Recovery protocol screen while it reconnects, then the button to stop waiting and its confirmation" parts={[[4.15, 'Reconnecting'], [5.85, 'Leaving']]} />
+
+## Loading
+
+The loading icon is an hourglass between two turning gears, drawn in the same thin lines as the rest of the HUD.
+
+<Video src={loadingClip} poster={loadingPoster} size="page" label="The loading screen of Storm Dive with the animated hourglass icon" />
