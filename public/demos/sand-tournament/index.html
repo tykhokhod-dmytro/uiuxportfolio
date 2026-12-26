@@ -585,17 +585,20 @@
             .scoring-card { padding: 16px; gap: 14px; }
             .scoring-card img { width: 60px; height: 60px; }
             .scoring-card .pts-name, .scoring-card .pts-val { font-size: 22px; }
-            /* The chevron chain turns vertical: arrows point down instead of right. */
+            /* The chain turns vertical: the page shows through the gap between them, and the
+               fills are a little lighter than on desktop so the arrow shape reads at this width. */
             .steps { flex-direction: column; }
             .step, .step:first-child {
-                margin-left: 0; margin-top: -12px; padding: 18px 20px 26px;
-                clip-path: polygon(0 0, 50% 12px, 100% 0, 100% calc(100% - 12px), 50% 100%, 0 calc(100% - 12px));
+                padding: 38px 20px 40px;
+                clip-path: polygon(0 0, 50% 22px, 100% 0, 100% calc(100% - 22px), 50% 100%, 0 calc(100% - 22px));
             }
-            .step:first-child {
-                margin-top: 0;
-                clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), 50% 100%, 0 calc(100% - 12px));
-            }
-            .step-4 { padding-bottom: 18px; clip-path: polygon(0 0, 50% 12px, 100% 0, 100% 100%, 0 100%); }
+            .step + .step { margin-left: 0; margin-top: -15px; }
+            .step:first-child { padding-top: 22px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), 50% 100%, 0 calc(100% - 22px)); }
+            .step-1 { background: #131518; }
+            .step-2 { background: #16181B; }
+            .step-3 { background: #181B1E; }
+            .step-4 { padding-bottom: 24px; background: linear-gradient(180deg, #112029, #10181D); clip-path: polygon(0 0, 50% 22px, 100% 0, 100% 100%, 0 100%); }
+            .step-body { color: #B4B8BC; }
             .step-n { font-size: 32px; }
             .closing { min-height: 0; padding: 72px var(--shell); }
             .closing::after { background: linear-gradient(180deg, var(--panel) 0%, rgba(5,6,7,.55) 30%, rgba(5,6,7,.85) 100%); }
